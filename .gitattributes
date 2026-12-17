@@ -5,3 +5,5 @@ components/MIT-*.txt -text
 *.wav binary
 *.png binary
 *.jpg binary
+*.gif binary
+*.svg text eol=lf

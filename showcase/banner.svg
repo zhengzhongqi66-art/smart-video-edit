@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="288" viewBox="0 0 1440 288" role="img" aria-labelledby="t d">
+  <title id="t">Smart Video Edit · 智能剪辑包装</title>
+  <desc id="d">An S-shaped strip of film encloses a playhead, beside a three-track edit timeline.</desc>
+  <defs>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M0 0H36M0 0V36" stroke="#444e5c" stroke-opacity=".36"/>
+    </pattern>
+    <pattern id="ticks" width="64" height="24" patternUnits="userSpaceOnUse">
+      <path d="M1 0V19M17 0V8M33 0V8M49 0V8" stroke="#7a8194" stroke-width="2"/>
+    </pattern>
+    <pattern id="stripe" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+      <rect width="6" height="16" fill="#bfff63"/>
+    </pattern>
+    <linearGradient id="night"><stop stop-color="#0b0f19"/><stop offset="1" stop-color="#161e31"/></linearGradient>
+    <linearGradient id="track"><stop stop-color="#bcfd69"/><stop offset="1" stop-color="#67f5be"/></linearGradient>
+  </defs>
+  <rect width="1440" height="288" rx="19" fill="url(#night)"/>
+  <path d="M1000 0H1420Q1440 0 1440 20V268Q1440 288 1420 288H880Z" fill="url(#grid)"/>
+  <g transform="translate(62 66)">
+    <path d="M39 0H186L162 38H62L52 54H22Q6 54 15 39Z" fill="#bfff63"/>
+    <path d="M148 156H0L24 118H124L134 102H165Q181 102 172 117Z" fill="#6df1cb"/>
+    <path d="M14 58H69L58 98H29L6 79Z" fill="#bfff63"/>
+    <path d="M173 98H118L129 58H158L181 77Z" fill="#6df1cb"/>
+    <path d="M87 47L122 78L70 109Z" fill="#fff"/>
+  </g>
+  <g font-family="Arial,Helvetica,sans-serif">
+    <text x="293" y="86" fill="#bfff63" font-size="21" font-weight="700" letter-spacing="4">CODEX  /  PROJECT SKILL</text>
+    <text x="288" y="169" fill="#f7faff" font-size="77" font-weight="900" letter-spacing="-3.4">Smart Video Edit</text>
+    <text x="293" y="223" fill="#c0cbdf" font-size="26" letter-spacing="5" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">智能剪辑包装</text>
+    <text x="1164" y="50" fill="#a6b4ca" font-family="monospace" font-size="16" letter-spacing="1">00:00:03:06</text>
+  </g>
+  <g transform="translate(971 72)">
+    <rect width="424" height="24" fill="url(#ticks)"/>
+    <rect y="35" width="139" height="37" rx="6" fill="#43506b"/>
+    <rect x="146" y="35" width="199" height="37" rx="6" fill="url(#track)"/>
+    <rect x="352" y="35" width="70" height="37" rx="6" fill="url(#stripe)"/>
+    <rect y="80" width="71" height="35" rx="5" fill="#3a435a"/>
+    <rect x="78" y="80" width="163" height="35" rx="5" fill="#96abff"/>
+    <rect x="248" y="80" width="174" height="35" rx="5" fill="#3a435a"/>
+    <path d="M0 146H422" stroke="#7de6f2" opacity=".4" stroke-width="3"/>
+    <path d="M0 146L18 142L31 153L38 132L52 160L62 140L79 152L103 128L123 157L141 135L149 150L171 142L188 161L210 126L228 157L238 135L251 151L275 140L291 146L318 130L330 157L345 141L362 150L377 139L398 149L422 146" stroke="#83edfa" fill="none" stroke-width="4"/>
+    <path d="M179 -10H207V4L193 19L179 4Z" fill="#ff734e"/>
+    <path d="M193 16V175" stroke="#ff734e" stroke-width="4"/>
+  </g>
+</svg>
