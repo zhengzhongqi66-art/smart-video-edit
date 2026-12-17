@@ -10,7 +10,7 @@ import wave
 import pipeline as p
 import revision
 import soundguard
-from test_revision import draft, render, snapshot
+from tests.test_revision import draft, render, snapshot
 
 
 class RevisionGuard(unittest.TestCase):

@@ -6,7 +6,7 @@ import wave
 import numpy as np
 
 from pipeline import digest, read
-from test_batch import LocalBatch
+from tests.test_batch import LocalBatch
 
 
 RATE = 48000

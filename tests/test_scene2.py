@@ -15,7 +15,7 @@ from components import bridge, vector
 from components.orbit_preset import BACK, FRONT, FLIGHT
 from components.scene import Scene, Spring, _response
 from components.scene_fx import composite, mask_patch, clusters, BLENDS
-from test_batch import LocalBatch
+from tests.test_batch import LocalBatch
 
 
 SIZE=[320,200,24]

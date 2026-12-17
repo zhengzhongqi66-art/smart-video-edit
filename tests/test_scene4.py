@@ -9,7 +9,7 @@ from components import charts, drivers
 from components.drive_fixture import center
 from editclock import locate, project_timeline
 import pipeline as p
-from test_batch import LocalBatch
+from tests.test_batch import LocalBatch
 
 
 class PictureClock(unittest.TestCase):

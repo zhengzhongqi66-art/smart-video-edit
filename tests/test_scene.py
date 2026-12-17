@@ -14,7 +14,7 @@ import pipeline as p
 from components.scene import Scene, Track
 from components.scene_paint import apply_effects
 from components.scene_preset import title_segment
-from test_batch import LocalBatch
+from tests.test_batch import LocalBatch
 
 
 SIZE = [300,200,24]

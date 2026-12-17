@@ -4,7 +4,7 @@ import subprocess as sp
 import os
 
 from pipeline import read, save, digest
-from test_batch import LocalBatch
+from tests.test_batch import LocalBatch
 
 
 class SkillRevision(LocalBatch):

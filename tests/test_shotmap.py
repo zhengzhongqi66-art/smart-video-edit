@@ -3,7 +3,7 @@ from pathlib import Path
 import shutil
 
 from pipeline import digest, key, read, save
-from test_batch import LocalBatch
+from tests.test_batch import LocalBatch
 
 
 class ShotMapTests(LocalBatch):

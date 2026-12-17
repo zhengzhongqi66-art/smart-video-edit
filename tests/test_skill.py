@@ -5,7 +5,7 @@ import subprocess as sp
 import sys
 
 from pipeline import digest, read, save
-from test_batch import LocalBatch
+from tests.test_batch import LocalBatch
 
 
 class ProjectSkill(LocalBatch):

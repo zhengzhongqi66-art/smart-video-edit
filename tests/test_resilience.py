@@ -20,11 +20,11 @@ from types import SimpleNamespace
 import unittest
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 PID = "syntheticA08"
 FILES = ("director.py", "pipeline.py", "motion.py", "meter.py", "ledger.py",
          "editclock.py", "review.py", "delivery.py", "receipt.py", "syncmix.py", "soundtrack.py",
-         "components/bridge.py", "components/numeric.cjs", "components/canvas.py", "test_resilience.py")
+         "components/bridge.py", "components/numeric.cjs", "components/canvas.py", "tests/test_resilience.py")
 
 
 def _json(path):
@@ -48,6 +48,7 @@ def _fault_driver(fault):
     """Run a local copy of director.py, injecting one bounded fault into its own worker."""
     if not (ROOT/".a08-temporary-runtime").is_file() or fault not in ("cancel","disk","font"):
         raise RuntimeError("Isolated test runtime required")
+    sys.path.insert(0, str(ROOT))
     import meter
     import pipeline
 
@@ -61,7 +62,7 @@ def _fault_driver(fault):
         def with_fault(project,argv,cwd,receipt=None):
             if argv[4:] != [driver,"_run",PID] or project!=PID or cwd!=ROOT/"projects"/PID:
                 raise RuntimeError("Unexpected worker")
-            args = [*argv[:4],str(ROOT/"test_resilience.py"),"--inject",fault,*argv[5:]]
+            args = [*argv[:4],str(ROOT/"tests/test_resilience.py"),"--inject",fault,*argv[5:]]
             return measure(project,args,cwd,receipt)
         meter.measure = with_fault
         if fault=="cancel":
@@ -156,7 +157,7 @@ class Recovery(unittest.TestCase):
         _write(self.folder/"project.json",project)
 
     def invoke(self,*args,fault=None,code=0):
-        entry = ([str(self.root/"test_resilience.py"),"--inject",fault] if fault
+        entry = ([str(self.root/"tests/test_resilience.py"),"--inject",fault] if fault
                  else [str(self.root/"director.py")])
         # No inherited project meter IDs or external PYTHONPATH in the fixture.
         env={k:v for k,v in os.environ.items()

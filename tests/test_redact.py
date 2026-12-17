@@ -13,7 +13,7 @@ import redact as r
 
 class RedactionTest(unittest.TestCase):
     def setUp(self):
-        local = Path(__file__).resolve().parent / ".local"
+        local = Path(__file__).resolve().parents[1] / ".local"
         local.mkdir(exist_ok=True)
         tmp = TemporaryDirectory(dir=local)
         self.addCleanup(tmp.cleanup)

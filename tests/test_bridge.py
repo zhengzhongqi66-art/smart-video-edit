@@ -1,4 +1,4 @@
-"""Run: python -B -m unittest components.test_bridge -v (from M0)."""
+"""Run: python -B -m unittest tests.test_bridge -v (from M0)."""
 import hashlib
 import subprocess
 import unittest
@@ -37,7 +37,7 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(b.easing(5), [0, 0.103515625, 0.5, 0.896484375, 1])
 
     def test_motionsmith_curves(self):
-        script = (Path(__file__).parent / "numeric.cjs").read_text("utf8")
+        script = (Path(__file__).resolve().parents[1] / "components" / "numeric.cjs").read_text("utf8")
         extract = script.split("L53,56-82,87-90 (unchanged)\n")[1].split("\n\n// Agentcut")[0]
         self.assertEqual(hashlib.sha256(extract.encode()).hexdigest(),
                          "a945cdfda93175086fdeaac3f91a25de6a358cc5f35db284580ea6bed98b607e")
@@ -80,5 +80,5 @@ class BridgeTests(unittest.TestCase):
 
     def test_licenses(self):
         for project, blob in {"motionsmith":"735b9731f41d8ab119a0eb97b1045bc2bb9a3981","agentcut":"3b2e98d315e7e9a31c0013eecddf01294e7b9050","cut-as-code":"e48ff7cefa088b0efa4f1dba3ee695fd5f759876"}.items():
-            data = (Path(__file__).parent / f"MIT-{project}.txt").read_bytes()
+            data = (Path(__file__).resolve().parents[1] / "components" / f"MIT-{project}.txt").read_bytes()
             self.assertEqual(hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest(), blob)

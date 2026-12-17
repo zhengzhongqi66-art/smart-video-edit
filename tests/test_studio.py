@@ -12,7 +12,7 @@ import unittest
 
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 # A clean install cannot rely on an old project, cache, version, reference index or CLI config.
 RUNTIME = (
     "director.cmd", "director.py", "revision.py", "soundguard.py", "planning.py", "explainer.py", "studio.py", "inventory.py", "references.py",

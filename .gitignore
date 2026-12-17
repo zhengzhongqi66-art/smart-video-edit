@@ -65,7 +65,9 @@
 !/library/recipes.json
 !/LIBRARY.md
 !/references.py
-!/test_*.py
+!/tests/
+/tests/*
+!/tests/*.py
 !/components/
 /components/*
 !/components/*.py

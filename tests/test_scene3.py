@@ -11,7 +11,7 @@ import pipeline as p
 from components import optics
 from components.scene import Scene, bounds
 from components.scene_paint import apply_effects
-from test_batch import LocalBatch
+from tests.test_batch import LocalBatch
 
 CANVAS=[320,200,24]
 A="#f8b543"

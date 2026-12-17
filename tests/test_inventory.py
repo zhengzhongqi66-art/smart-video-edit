@@ -16,7 +16,7 @@ import inventory as inv
 
 class InventoryTest(unittest.TestCase):
     def setUp(self):
-        base = Path(__file__).resolve().parent / ".local"
+        base = Path(__file__).resolve().parents[1] / ".local"
         base.mkdir(exist_ok=True)
         tmp = TemporaryDirectory(dir=base)
         self.addCleanup(tmp.cleanup)

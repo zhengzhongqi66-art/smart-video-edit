@@ -3,7 +3,7 @@ from pathlib import Path
 import unittest
 
 from pipeline import digest, read, save
-from test_batch import LocalBatch
+from tests.test_batch import LocalBatch
 
 
 class Scope(LocalBatch):

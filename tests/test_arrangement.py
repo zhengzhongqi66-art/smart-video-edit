@@ -8,7 +8,7 @@ import library
 import motion
 import pipeline
 import test_batch
-from test_staging import fixture
+from tests.test_staging import fixture
 from components.arrangement import decide
 
 

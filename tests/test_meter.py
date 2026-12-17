@@ -1,4 +1,4 @@
-"""Local executor tests: python -B -m unittest test_meter -v (from M0)."""
+"""Local executor tests: python -B -m unittest tests.test_meter -v (from M0)."""
 import json
 import os
 from pathlib import Path

@@ -201,7 +201,7 @@ class RelinkTests(unittest.TestCase):
         for name in runtime:
             target = self.root / name
             target.parent.mkdir(exist_ok=True, parents=True)
-            shutil.copyfile(Path(__file__).parent / name, target)
+            shutil.copyfile(Path(__file__).resolve().parents[1] / name, target)
         env = dict(os.environ, H3_EDIT_PY=sys.executable, PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1")
         env.pop("PYTHONPATH", None)
         def run(*args):
