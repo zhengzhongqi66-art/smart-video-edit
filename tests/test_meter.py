@@ -23,12 +23,13 @@ class TestMeter(unittest.TestCase):
         self.proj.mkdir()
         self.script = self.proj / "render.py"
         self.logdir = self.base / "usage" / "demo"
-        shutil.copyfile(meter.__file__, self.base / "meter.py")
+        (self.base / "src").mkdir()
+        shutil.copyfile(meter.__file__, self.base / "src/meter.py")
 
     def execute(self, src, code=0):
         self.script.write_text(src, encoding="utf8")
         old = set(self.logdir.glob("*.json"))
-        result = subprocess.run([sys.executable, "-B", "-X", "utf8", str(self.base / "meter.py"),
+        result = subprocess.run([sys.executable, "-B", "-X", "utf8", str(self.base / "src/meter.py"),
                                  "demo", "render.py", "sentinel_private_arg"], cwd=self.base,
                                 text=True, encoding="utf8", capture_output=True, timeout=20)
         self.assertEqual(result.returncode, code, result.stderr)

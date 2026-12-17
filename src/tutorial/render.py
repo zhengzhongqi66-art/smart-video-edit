@@ -10,7 +10,7 @@ import cv2 as cv
 import soundfile as sf
 from PIL import Image, ImageDraw, ImageFont
 HERE=Path(__file__).resolve().parent
-M0=HERE.parent
+M0=HERE.parents[1]
 BASE=M0.parent
 sys.path.insert(0,str(M0))
 from components.bridge import map_to_source, map_to_program, crop_boxes

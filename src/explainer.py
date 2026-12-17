@@ -235,7 +235,7 @@ def create(pid, brief, base):
         stage.mkdir()
         save(stage/"project.json",project)
         save(stage/"brief.json",brief)
-        (stage/"创作单.md").write_bytes((Path(__file__).resolve().parent/"templates/创作单.md").read_bytes())
+        (stage/"创作单.md").write_bytes((Path(__file__).resolve().parents[1]/"templates/创作单.md").read_bytes())
         bind(stage,project)
         rows,audio,_,frames = plan(stage,project)
         need(not folder.exists(), "项目 ID 已被占用")
@@ -269,7 +269,7 @@ def cli(argv):
         info = create(a.id,brief,path.parent)
         print(json.dumps(info,ensure_ascii=False),flush=True)
         if a.preview:
-            return subprocess.call([sys.executable,"-B","-X","utf8",str(ROOT/"director.py"),"render",a.id]+(["--pitch",a.pitch] if a.pitch else []),cwd=ROOT)
+            return subprocess.call([sys.executable,"-B","-X","utf8",str(ROOT/"src"/"director.py"),"render",a.id]+(["--pitch",a.pitch] if a.pitch else []),cwd=ROOT)
         return 0
     except (ValueError, TypeError, KeyError, IndexError, OSError, ArithmeticError, subprocess.SubprocessError) as e:
         print(json.dumps(dict(error=str(e) if isinstance(e,ValueError)

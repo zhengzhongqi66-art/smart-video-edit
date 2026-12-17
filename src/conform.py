@@ -343,7 +343,7 @@ def cli(argv):
             load(a.id,a.pitch,a.type)
         need(not (ROOT/"projects"/a.id).exists(),"项目 ID 已占用，不覆盖")
     if not a._analyze:
-        cmd=[sys.executable,"-B","-X","utf8",str(ROOT/"director.py"),"match",a.id,
+        cmd=[sys.executable,"-B","-X","utf8",str(ROOT/"src"/"director.py"),"match",a.id,
              str(local(Path.cwd(),a.reference)),str(_root(a.folder)),"--type",a.type,"--headroom-db",str(a.headroom_db),"--_analyze"]
         if a.approved_sources:cmd.append("--approved-sources")
         if a.pitch:cmd+=["--pitch",a.pitch]
@@ -351,7 +351,7 @@ def cli(argv):
         if a.inventory:cmd+=["--inventory",str(local(Path.cwd(),a.inventory))]
         rc=measure(a.id,cmd,base)
         if rc or not a.preview:return rc
-        return sp.call([sys.executable,"-B","-X","utf8",str(ROOT/"director.py"),"render",a.id]+(["--pitch",a.pitch] if a.pitch else []),cwd=ROOT)
+        return sp.call([sys.executable,"-B","-X","utf8",str(ROOT/"src"/"director.py"),"render",a.id]+(["--pitch",a.pitch] if a.pitch else []),cwd=ROOT)
     root=_root(a.folder)
     reference=local(Path.cwd(),a.reference)
     need(reference.suffix.lower() in motion.VIDEO,"仅对本机普通视频定位")

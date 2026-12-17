@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from . import bridge as b
+from components import bridge as b
 
 
 class BridgeTests(unittest.TestCase):

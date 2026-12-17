@@ -155,7 +155,8 @@ event("video", frames=75, segment="first", reused=False, encoded_frames=75, elap
 event("video", frames=25, segment="extra", reused=True, encoded_frames=0, elapsed_s=0.001)
 event("preview", version="v2", frames=100)
 """
-        shutil.copyfile(meter.__file__, self.root / "meter.py")
+        (self.root / "src").mkdir()
+        shutil.copyfile(meter.__file__, self.root / "src/meter.py")
         with patch.object(meter, "USAGE", self.root / "usage"), patch.object(meter, "ROOT", self.root):
             code = meter.measure(self.pid, [sys.executable, "-B", "-c", program], self.project, info)
         self.assertEqual(code, 0)

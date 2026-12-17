@@ -22,8 +22,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PID = "syntheticA08"
-FILES = ("director.py", "pipeline.py", "motion.py", "meter.py", "ledger.py",
-         "editclock.py", "review.py", "delivery.py", "receipt.py", "syncmix.py", "soundtrack.py",
+FILES = ("src/director.py", "src/pipeline.py", "src/motion.py", "src/meter.py", "src/ledger.py",
+         "src/editclock.py", "src/review.py", "src/delivery.py", "src/receipt.py", "src/syncmix.py", "src/soundtrack.py",
          "components/bridge.py", "components/numeric.cjs", "components/canvas.py", "tests/test_resilience.py")
 
 
@@ -48,12 +48,12 @@ def _fault_driver(fault):
     """Run a local copy of director.py, injecting one bounded fault into its own worker."""
     if not (ROOT/".a08-temporary-runtime").is_file() or fault not in ("cancel","disk","font"):
         raise RuntimeError("Isolated test runtime required")
-    sys.path.insert(0, str(ROOT))
+    sys.path[:0] = [str(ROOT / "src"), str(ROOT)]
     import meter
     import pipeline
 
     del sys.argv[1:3]
-    driver = str(ROOT/"director.py")
+    driver = str(ROOT/"src/director.py")
     ready = ROOT/"worker-ready.json"
     if sys.argv[1:]==["render",PID]:
         # Only replace the worker launcher. The actual meter owns its Popen handle,
@@ -128,8 +128,8 @@ class Recovery(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name).resolve()
         (self.root/".a08-temporary-runtime").touch()
-        for name in (*FILES,"revision.py","relink.py"):
-            if name in ("revision.py","relink.py") and not (ROOT/name).is_file():
+        for name in (*FILES,"src/revision.py","src/relink.py"):
+            if name in ("src/revision.py","src/relink.py") and not (ROOT/name).is_file():
                 continue
             dest = self.root/name
             dest.parent.mkdir(exist_ok=True,parents=True)
@@ -158,7 +158,7 @@ class Recovery(unittest.TestCase):
 
     def invoke(self,*args,fault=None,code=0):
         entry = ([str(self.root/"tests/test_resilience.py"),"--inject",fault] if fault
-                 else [str(self.root/"director.py")])
+                 else [str(self.root/"src/director.py")])
         # No inherited project meter IDs or external PYTHONPATH in the fixture.
         env={k:v for k,v in os.environ.items()
              if k!="PYTHONPATH" and not k.startswith("M0_METER_")}

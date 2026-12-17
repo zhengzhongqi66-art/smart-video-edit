@@ -7,5 +7,5 @@ if not exist "%H3_EDIT_PY%" (
   echo Set H3_EDIT_PY to a local Python executable with the required packages.
   exit /b 2
 )
-"%H3_EDIT_PY%" -B -X utf8 "%~dp0director.py" %*
+"%H3_EDIT_PY%" -B -X utf8 "%~dp0src\director.py" %*
 exit /b %ERRORLEVEL%

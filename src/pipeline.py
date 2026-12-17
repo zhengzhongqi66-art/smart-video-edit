@@ -18,7 +18,7 @@ import motion
 from components.bridge import map_to_program
 from meter import event
 
-ROOT=Path(__file__).resolve().parent
+ROOT=Path(__file__).resolve().parents[1]
 FONT=Path("C:/Windows/Fonts/NotoSansSC-VF.ttf")
 TYPES=("intro","commerce","tutorial")
 AUDIO={".wav",".mp3",".m4a",".flac",".aac",".ogg"}
@@ -212,7 +212,7 @@ def plan(folder,project,clean=False,only=None,*,snapshot_locks=None):
     assets=get_assets(folder,project,snapshot_locks=snapshot_locks)
     check_locks(folder,project,assets)
     ffversion=sp.check_output(["ffmpeg","-version"]).splitlines()[0].decode()
-    libraries=[ROOT/"motion.py",ROOT/"pipeline.py",ROOT/"components/bridge.py",ROOT/"components/canvas.py",FONT]
+    libraries=[ROOT/"src"/"motion.py",ROOT/"src"/"pipeline.py",ROOT/"components/bridge.py",ROOT/"components/canvas.py",FONT]
     if not basic:libraries.append(ROOT/"components/numeric.cjs")
     engine=key([digest(p) for p in libraries]+[motion.np.__version__,motion.Image.__version__,
          motion.c.cv.__version__,ffversion,basic])

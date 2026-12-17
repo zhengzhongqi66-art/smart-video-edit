@@ -6,7 +6,7 @@ from PIL import ImageColor,Image,ImageDraw,ImageFont
 from functools import lru_cache
 
 root=Path(__file__).resolve().parent
-sys.path.insert(0,str(root.parent))
+sys.path[:0] = [str(root.parent), str(root.parents[1])]
 from components.bridge import easing,map_to_program
 if (root.parent/'meter.py').is_file():
     from meter import event
@@ -147,8 +147,8 @@ def parse(rows):
 heads={key:parse(cfg['head_'+key]) for key in ('A','B')}
 C=parse(cfg['body'])
 body=sum(q[1] for q in C)
-signature=hashlib.sha256(json.dumps([C,style,inputs,sha(Path(__file__)),sha(root.parent/'components'/'bridge.py'),sha(root.parent/'components'/'numeric.cjs'),sha(font_dir/style['title_font']),sha(font_dir/style['label_font'])],sort_keys=True).encode()).hexdigest()
-dump('plan.json',dict(product=cfg['product'],inputs=inputs,offer_approved=offer.get('approved') is True,offer_overlay=None,audio='no audio stream',fps=F,heads=heads,body=C,body_key=signature,review='still motion only; human review required',motion='Motionsmith smootherstep',mapping='cut-as-code source_to_program',bridge_sha256=sha(root.parent/'components'/'bridge.py'),motion_sha256=sha(root.parent/'components'/'numeric.cjs')))
+signature=hashlib.sha256(json.dumps([C,style,inputs,sha(Path(__file__)),sha(root.parents[1]/'components'/'bridge.py'),sha(root.parents[1]/'components'/'numeric.cjs'),sha(font_dir/style['title_font']),sha(font_dir/style['label_font'])],sort_keys=True).encode()).hexdigest()
+dump('plan.json',dict(product=cfg['product'],inputs=inputs,offer_approved=offer.get('approved') is True,offer_overlay=None,audio='no audio stream',fps=F,heads=heads,body=C,body_key=signature,review='still motion only; human review required',motion='Motionsmith smootherstep',mapping='cut-as-code source_to_program',bridge_sha256=sha(root.parents[1]/'components'/'bridge.py'),motion_sha256=sha(root.parents[1]/'components'/'numeric.cjs')))
 tail_root=out
 if args.reuse:
     guard(not args.only and re.fullmatch('proof-[0-9-]+',args.reuse),'expected proof folder name')

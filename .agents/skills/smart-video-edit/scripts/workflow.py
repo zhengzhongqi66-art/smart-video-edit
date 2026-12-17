@@ -12,6 +12,7 @@ HERE = Path(__file__).resolve()
 ROOT = HERE.parents[4]
 if __name__ == "__main__":
     sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "src"))
 
 import batch
 import library

@@ -27,7 +27,7 @@ py -3.13 -m venv .venv
 
 ```powershell
 $env:H3_EDIT_PY = (Resolve-Path .\.venv\Scripts\python.exe).Path
-& $env:H3_EDIT_PY -B -X utf8 check_support.py
+& $env:H3_EDIT_PY -B -X utf8 scripts/check_support.py
 .\director.cmd skill doctor
 ```
 

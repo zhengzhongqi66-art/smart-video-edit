@@ -209,7 +209,7 @@ def cli(argv):
     print(json.dumps(info,ensure_ascii=False),flush=True)
     if a.preview:
         import subprocess as sp,sys
-        args=[sys.executable,"-B","-X","utf8",str(ROOT/"director.py"),"render",a.id]
+        args=[sys.executable,"-B","-X","utf8",str(ROOT/"src"/"director.py"),"render",a.id]
         if a.only:args+=["--only",ident(a.only)]
         if a.pitch:args+=["--pitch",a.pitch]
         return sp.call(args,cwd=ROOT)

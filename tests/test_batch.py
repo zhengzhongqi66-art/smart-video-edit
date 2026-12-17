@@ -21,9 +21,9 @@ class LocalBatch(unittest.TestCase):
         self.app.mkdir()
         self.jobs=self.base/"incoming"
         self.jobs.mkdir()
-        for f in [*ROOT.glob("*.py"),ROOT/"director.cmd",ROOT/"requirements.txt"]:
+        for f in [ROOT/"director.cmd",ROOT/"requirements.txt"]:
             if not f.name.startswith("test_"):shutil.copyfile(f,self.app/f.name)
-        for name in ("components","templates","library",".agents/skills/smart-video-edit"):
+        for name in ("src","components","templates","library",".agents/skills/smart-video-edit"):
             shutil.copytree(ROOT/name,self.app/name,ignore=shutil.ignore_patterns("__pycache__","test*"))
         self.env={k:v for k,v in os.environ.items() if k.upper() in
                   ("PATH","SYSTEMROOT","WINDIR","COMSPEC","TEMP","TMP","PATHEXT","SYSTEMDRIVE","NUMBER_OF_PROCESSORS")}

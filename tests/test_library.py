@@ -50,7 +50,7 @@ class Presets(unittest.TestCase):
         (self.home/"library").mkdir()
         for group in library.SETS:
             name=group+".json"
-            shutil.copyfile(Path(library.__file__).parent/"library"/name,self.home/"library"/name)
+            shutil.copyfile(Path(library.__file__).resolve().parents[1]/"library"/name,self.home/"library"/name)
         self.enterContext(patch.object(library,"ROOT",self.home))
         self.book=library.catalog()
 

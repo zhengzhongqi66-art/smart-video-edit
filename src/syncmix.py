@@ -22,7 +22,7 @@ def stem_folder(folder,record):
 
 def prepare(folder,rows,assets,fps,ffversion):
     spec=soundtrack.prepare(rows,assets,fps)
-    name=key(["mix",spec,digest(ROOT/"soundtrack.py"),digest(ROOT/"syncmix.py"),ffversion])
+    name=key(["mix",spec,digest(ROOT/"src"/"soundtrack.py"),digest(ROOT/"src"/"syncmix.py"),ffversion])
     record=folder/"cache"/("stems-"+name+".json")
     current=None
     if record.is_file():

@@ -4,6 +4,10 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+
+# Direct launch: local engine modules live here, shared components one level up.
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from pipeline import ROOT,TYPES,ident,read,save,clock,bind,plan,render,need,motion
 from meter import measure
 
@@ -122,7 +126,7 @@ def main():
     if a.cmd=="render":
         from receipt import describe
         info={}
-        code=measure(a.id,[sys.executable,"-B","-X","utf8",str(ROOT/"director.py"),"_run",*sys.argv[2:]],folder,info)
+        code=measure(a.id,[sys.executable,"-B","-X","utf8",str(ROOT/"src"/"director.py"),"_run",*sys.argv[2:]],folder,info)
         if code==0:
             done=next((e for e in info.get("events",[]) if e["stage"]=="preview"),None)
             if done:

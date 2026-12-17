@@ -153,7 +153,7 @@ def _workload(folder,project,clean,only):
 
 
 def _render(folder,pitch,*,change=None,only=None,clean=False):
-    cmd=[sys.executable,"-B","-X","utf8",str(ROOT/"director.py"),"render",folder.name]
+    cmd=[sys.executable,"-B","-X","utf8",str(ROOT/"src"/"director.py"),"render",folder.name]
     if pitch:cmd.extend(["--pitch",pitch])
     if change:cmd.extend(["--change",change])
     if only is not None:cmd.extend(["--only",ident(only)])

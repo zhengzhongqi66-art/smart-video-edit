@@ -17,7 +17,7 @@ from pipeline import check, read, save
 
 class ExplainerTest(unittest.TestCase):
     def setUp(self):
-        self.source = Path(ex.__file__).resolve().parent
+        self.source = Path(ex.__file__).resolve().parents[1]
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.home = Path(tmp.name).resolve()
@@ -139,15 +139,15 @@ class ExplainerTest(unittest.TestCase):
 
     def _render(self, canvas, sound):
         # Isolate all project writes AND the child render process in a disposable runtime.
-        for name in ("explainer.py","director.py","pipeline.py","motion.py","receipt.py","meter.py","ledger.py",
-                     "editclock.py","soundtrack.py","syncmix.py","components/bridge.py",
+        for name in ("src/explainer.py","src/director.py","src/pipeline.py","src/motion.py","src/receipt.py","src/meter.py","src/ledger.py",
+                     "src/editclock.py","src/soundtrack.py","src/syncmix.py","components/bridge.py",
                      "components/canvas.py","components/numeric.cjs","templates/创作单.md"):
             dest = self.home/name
             dest.parent.mkdir(exist_ok=True,parents=True)
             shutil.copyfile(self.source/name,dest)
         # The short graphic template is an introduction, not evidence of a complete tutorial.
         save(self.path,dict(self.brief,type="intro"))
-        cmd = [sys.executable,"-B","-X","utf8",str(self.home/"director.py"),
+        cmd = [sys.executable,"-B","-X","utf8",str(self.home/"src/director.py"),
                "explain","synthetic","--brief",str(self.path),"--preview"]
         run = sp.run(cmd,cwd=self.home,capture_output=True,encoding="utf8",errors="replace")
         self.assertEqual(run.returncode,0,run.stdout+run.stderr)

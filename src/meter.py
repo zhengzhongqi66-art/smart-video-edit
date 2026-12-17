@@ -1,5 +1,5 @@
 """Private M0 executor metering. Only numeric counters and anonymous identifiers.
-Usage: python -B -X utf8 meter.py commerce render.py [args...]
+Usage: python -B -X utf8 src/meter.py commerce render.py [args...]
 No media, argv, stdout, process names, credentials or host statistics are logged.
 """
 import datetime as dt
@@ -13,7 +13,7 @@ import sys
 import time
 import uuid
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 USAGE = ROOT / "usage"
 INTERVAL = 0.20
 
@@ -193,7 +193,7 @@ def measure(project, argv, project_dir, receipt=None):
     env = os.environ.copy()
     for key in ("M0_METER_PROJECT", "M0_METER_RUN", "M0_METER_START"):
         env.pop(key, None)
-    env["PYTHONPATH"] = os.pathsep.join(filter(None, [str(ROOT), env.get("PYTHONPATH")]))
+    env["PYTHONPATH"] = os.pathsep.join(filter(None, [str(ROOT / "src"), str(ROOT), env.get("PYTHONPATH")]))
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     samples = _Samples(cwd)
     start = time.monotonic()
@@ -253,9 +253,10 @@ if __name__ == "__main__":
     if len(sys.argv) < 3:
         raise SystemExit("Usage: meter.py PROJECT SCRIPT [args...]")
     project = _id(sys.argv[1])
-    base = (ROOT / project).resolve()
+    home = ROOT / "src" if project in ("commerce", "tutorial") else ROOT
+    base = (home / project).resolve()
     script = (base / sys.argv[2]).resolve()
-    if base.parent != ROOT or script.parent != base or script.suffix.lower() != ".py":
+    if base.parent != home or script.parent != base or script.suffix.lower() != ".py":
         raise SystemExit("Expected a Python script under M0/PROJECT")
     raise SystemExit(measure(project, [sys.executable, "-B", "-X", "utf8",
                                       str(script), *sys.argv[3:]], base))
