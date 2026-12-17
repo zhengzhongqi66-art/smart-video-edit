@@ -87,3 +87,16 @@ __pycache__/
 /examples/*
 !/examples/*.md
 !/examples/*.ps1
+
+!/showcase/shots/
+/showcase/shots/*
+!/showcase/shots/opening.jpg
+!/showcase/shots/camera.jpg
+!/showcase/shots/transition.jpg
+!/showcase/shots/typography.jpg
+!/showcase/shots/ui-entrance.jpg
+!/showcase/shots/interaction.jpg
+!/showcase/shots/data.jpg
+!/showcase/shots/effects.jpg
+!/showcase/shots/rhythm.jpg
+!/showcase/shots/outro.jpg
