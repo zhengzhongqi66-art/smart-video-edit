@@ -79,11 +79,11 @@ def letter_sprite(layer,size,accent,style):
     from motion import copy_layout, ease
     x,y,w,h = layer["box"]
     lines,pt,weight,k,gap = copy_layout(layer,w,h)
-    font = c.font(pt,weight)
+    font = c.font(pt,weight,layer.get("font"))
     color = layer.get("color","#f6f7f3")
     images = []
     for line in lines:
-        im = c.glyph(line,pt,weight,accent if color=="accent" else color)
+        im = c.glyph(line,pt,weight,accent if color=="accent" else color,layer.get("font"))
         im = c.re(im,im.width*k,im.height*k)
         images.append((line,im,clusters(line)))
     total=sum(len(cuts) for _,_,cuts in images)

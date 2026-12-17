@@ -2,6 +2,7 @@
 F="#f6f7f3"; D="#272d2e"; L="#404748"
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 from functools import lru_cache
+from pathlib import Path
 import cv2 as cv, numpy as np
 cv.setNumThreads(1)
 def sat(x):return min(1.,max(0.,x))
@@ -18,22 +19,33 @@ def fit(im,w,h,x=.5,y=.5):
  if im.size==(cw,ch):return re(im,w,h)
  l=round((im.width-cw)*x);u=round((im.height-ch)*y)
  return re(im.crop((l,u,l+cw,u+ch)),w,h)
+def default_font():
+ system=Path("C:/Windows/Fonts/NotoSansSC-VF.ttf")
+ if system.is_file():return system
+ from components.typefaces import default_font as bundled
+ return bundled()
 @lru_cache(32)
-def font(size,b):
- f=ImageFont.truetype('C:/Windows/Fonts/NotoSansSC-VF.ttf',round(size))
+def font(size,b,face=None):
+ if face is not None:
+  from io import BytesIO
+  from components.typefaces import content
+  f=ImageFont.truetype(BytesIO(content(face)),round(size))
+  if face=="notosanssc":f.set_variation_by_axes([b])
+  return f
+ f=ImageFont.truetype(str(default_font()),round(size))
  f.set_variation_by_axes([b])
  return f
 @lru_cache(128)
-def glyph(s,size,b,col):
- f=font(size,b)
+def glyph(s,size,b,col,face=None):
+ f=font(size,b,face)
  l,t,r,d=f.getbbox(s)
  m=Image.new('RGBA',(max(1,r-l+4),max(1,d-t+4)))
  ImageDraw.Draw(m).text((2-l,2-t),s,font=f,fill=col)
  return m
 def alpha(m,q):return m.point(lambda x:int(x*sat(q))) if q<1 else m
-def text(im,s,x,y,size,col=F,b=720,ax=0,o=1,lift=0,limit=None):
+def text(im,s,x,y,size,col=F,b=720,ax=0,o=1,lift=0,limit=None,face=None):
  if not s or o<=.001:return
- m=glyph(s,size,b,col)
+ m=glyph(s,size,b,col,face)
  if limit and m.width>limit:
   m=m.resize((int(limit),round(m.height*limit/m.width)),Image.Resampling.LANCZOS)
  im.paste(m,rr((x-m.width*ax,y-m.height/2+(1-o)*lift)),alpha(m.getchannel(3),o))

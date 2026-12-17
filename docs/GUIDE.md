@@ -2,9 +2,9 @@
 
 [返回项目首页](../README.md) · [安装与自检](SUPPORT.md)
 
-## 项目级 Codex 技能
+## 用户级与项目级 Codex 技能
 
-本仓库提供 [`$smart-video-edit`](../.agents/skills/smart-video-edit/SKILL.md)，按 [Codex 的仓库技能目录约定](https://developers.openai.com/codex/skills/) 随项目保存，不安装到全局。入口 [workflow.py](../.agents/skills/smart-video-edit/scripts/workflow.py) 与根目录执行器共用一份源码、模板、任务记录及用量账本。只复制 SKILL.md 不能运行。请在**此剪辑仓库**内使用；在其他仓库打开的对话不一定能自动发现它。
+按[跨项目调用](SUPPORT.md#跨项目调用)安装全局技能，或用 Codex 打开仓库。只复制 SKILL.md 不能运行。入口 [workflow.py](../.agents/skills/smart-video-edit/scripts/workflow.py) 与根目录执行器共用源码、模板、任务记录及用量账本。
 
 常规任务优先走技能的“仅规划 → 按需补判断 → 授权试剪 → 按版本定位 → 预检修改 → 另出差异”。用户只说目标，下面的内部接口由 Codex 执行：
 

@@ -43,7 +43,21 @@ def main():
         except (OSError, sp.SubprocessError, IndexError) as exc:
             record(name, False, type(exc).__name__)
     font = Path("C:/Windows/Fonts/NotoSansSC-VF.ttf")
+    if not font.is_file():
+        font = ROOT/"library/fonts/notosanssc/NotoSansSC-VF.ttf"
     record("font", font.is_file(), font.name)
+    record("global_entry", (ROOT/"SKILL.md").is_file(), "SKILL.md")
+    try:
+        import hashlib
+        library = ROOT/"library"
+        specs = json.loads((library/"fonts.json").read_text("utf8"))
+        for face, info in specs.items():
+            folder = library/"fonts"/face
+            for name, key in ((info["file"],"sha256"), ("OFL.txt","license_sha256")):
+                path=folder/name
+                record(face+"/"+name, path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest()==info[key],name)
+    except (OSError, ValueError, KeyError) as exc:
+        record("fonts",False,str(exc))
     for name in ["SKILL.md", "agents/openai.yaml", "scripts/workflow.py"]:
         record(name, (ROOT / ".agents/skills/smart-video-edit" / name).is_file(), name)
     try:

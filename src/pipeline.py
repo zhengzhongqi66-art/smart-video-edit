@@ -19,7 +19,8 @@ from components.bridge import map_to_program
 from meter import event
 
 ROOT=Path(__file__).resolve().parents[1]
-FONT=Path("C:/Windows/Fonts/NotoSansSC-VF.ttf")
+from components.canvas import default_font
+FONT=default_font()
 TYPES=("intro","commerce","tutorial")
 AUDIO={".wav",".mp3",".m4a",".flac",".aac",".ogg"}
 def need(test,msg):
@@ -249,6 +250,9 @@ def plan(folder,project,clean=False,only=None,*,snapshot_locks=None):
             need(not basic,"曲线变速需要完整预览")
         if only is None or only==id:
             deps={l["src"]:assets[l["src"]]["sha256"] for l in s["layers"] if "src" in l}
+            if any("font" in l for l in s["layers"]):
+                from components.typefaces import fingerprints
+                deps["$fonts"]=[digest(ROOT/"components/typefaces.py"),fingerprints(s["layers"])]
             if any("time_map" in l for l in s["layers"]):
                 deps["$clock"]=[digest(ROOT/"components/drivers.py"),digest(ROOT/"components/scene.py")]
             if "scene" in s:

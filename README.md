@@ -1,10 +1,20 @@
 ![Smart Video Edit · 智能剪辑包装](showcase/banner.svg)
 
-![v0.1.0 内测 · Windows x64 · 本机 379 项测试通过 · 150 个镜头](showcase/status.svg)
+![Windows x64 · 全局技能 · 8 款字体 · 150 个镜头](showcase/status.svg)
 
 **在 Codex 里说怎么剪，在本机生成能继续改的工程。** 给它一条参考片、一组商品素材，或一段操作录屏。先看选镜和节奏，满意再试剪。想改第 6 秒，就回到你看到的那一版。
 
 [看作品](#作品与案例)　·　[选镜头](docs/GALLERY.md)　·　[跑第一条样片](#第一条试剪)　·　**[项目路由](docs/ROUTES.md)**　·　**[数据说明](docs/DATA.md)**　·　[下载当前源码](https://github.com/zhengzhongqi66-art/smart-video-edit/archive/refs/heads/main.zip)
+
+## 全局安装
+
+**新用户**：把下面这句话发给 Codex（Windows x64）。要装的是仓库根目录，不是隐藏的技能子目录。
+
+> 请用 $skill-installer 从 zhengzhongqi66-art/smart-video-edit 的 main 安装完整仓库为用户级技能，参数为 `--path . --name smart-video-edit --method download`。如果同名技能已存在先停下。按 docs/SUPPORT.md 自检，不自动安装依赖。
+
+**已经下载完整仓库**：可让 Codex 运行 [用户级绑定](docs/SUPPORT.md#跨项目调用)，直接沿用本机工程和历史版本，无需重复下载。新会话中输入 `$smart-video-edit`；如果未刷新，重启 Codex。Windows 工具和 Python 依赖仍需就绪。
+
+**旧版只装了技能子目录？** 先备份同名目录，核实没有工作数据再移出技能目录，按上面任选一种安装。不要覆盖既有工程。随仓库附带 [8 款 OFL 字体与许可](docs/LIBRARY.md#项目字体库)，无需系统安装。
 
 ## 作品与案例
 
@@ -25,7 +35,7 @@
 
 ## 第一条试剪
 
-用 Codex 打开**整个仓库**，不要只复制 SKILL.md。按[环境说明](docs/SUPPORT.md)准备 Windows x64、Python 依赖、Node.js、FFmpeg / ffprobe 和字体。然后直接说：
+全局安装后在任意工作区使用；也可直接用 Codex 打开整个仓库。按[环境说明](docs/SUPPORT.md)确认 Python 依赖、Node.js 和 FFmpeg / ffprobe 后直接说：
 
 > 用 $smart-video-edit 检查环境。生成「循声」，给我视频、版号和耗时。再告诉我第 3.25 秒唱片为什么不动了。不要发布。
 

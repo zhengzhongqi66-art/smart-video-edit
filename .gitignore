@@ -5,6 +5,10 @@
 !/README.md
 !/requirements.txt
 !/director.cmd
+!/SKILL.md
+!/agents/
+/agents/*
+!/agents/openai.yaml
 !/src/
 /src/*
 !/src/*.py
@@ -30,6 +34,13 @@
 !/library/
 /library/*
 !/library/styles.json
+!/library/fonts.json
+!/library/fonts/
+/library/fonts/*
+!/library/fonts/*/
+/library/fonts/*/*
+!/library/fonts/*/OFL.txt
+!/library/fonts/*/*.ttf
 !/library/motions.json
 !/library/recipes.json
 !/tests/

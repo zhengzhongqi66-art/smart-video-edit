@@ -10,6 +10,8 @@ import sys
 
 HERE = Path(__file__).resolve()
 ROOT = HERE.parents[4]
+if not (ROOT/"director.cmd").is_file() or not (ROOT/"src/director.py").is_file():
+    sys.exit("安装不完整：需安装 smart-video-edit 仓库根目录（--path . --name smart-video-edit），不能只复制技能子目录。")
 if __name__ == "__main__":
     sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
@@ -59,6 +61,10 @@ def doctor():
 
     check("packages", packages)
     check("font", lambda: p.FONT.is_file())
+    def verify_fonts():
+        from components.typefaces import catalogue, checked
+        return {face:len(checked(face)) for face in catalogue()}
+    check("fonts", verify_fonts)
     check("ffmpeg", lambda: tool("ffmpeg", "-version").splitlines()[0])
     check("ffprobe", lambda: tool("ffprobe", "-version").splitlines()[0])
     check("encoders", codecs)

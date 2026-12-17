@@ -2,6 +2,25 @@
 
 目标：第一次把判断固化成规则或模板。第二批只换素材。常规执行不需要对话、私有模型、账户、联网推理或按片生成脚本。用户仍只需要对 Codex 说话；下面是维护者用的本机接口。
 
+## 项目字体库
+
+对话中点名字体即可。内部用 `director.cmd fonts --text "实际文案" --specimen` 检查覆盖并在 work/typeproofs 创建字样对照（不加 --specimen 则只读）。候选全缺字时不输出字样。按实际文案挑选，特别注意简繁、标点与生僻字。只从本地读取，不安装或联网。
+
+普通 reveal、type、metric、chapter、end 图层支持 `"font":"longcang"`，可叠加 scene 的逐字效果。固定字重按字体原貌，不应用合成粗体；chapter 编号保留模板字。省略 font 优先使用系统 Noto Sans SC，可变字体缺失时使用随包版。motif、预制镜头与已转轮廓的 SVG 不能直接换字。SRT 仅承载文本和时码。
+
+| ID | 名称 | 适用 |
+|---|---|---|
+| notosanssc | Noto Sans SC | 通用黑体、可变字重 |
+| longcang | 龙藏体 | 校园、手记 |
+| zhimangxing | 志莽行书 | 写意歌名 |
+| mashanzheng | 马善政楷书 | 毛笔标题 |
+| zcoolxiaowei | 站酷小薇体 | 电影字幕 |
+| zcoolqingkehuangyou | 站酷庆科黄油体 | 综艺标题 |
+| liujianmaocao | 刘建毛草 | 短题字，须确认可辨认 |
+| wenkai | 霞鹜文楷 | 长句、正文 |
+
+原件存放在本机 library/fonts/字体ID/ 下，与 OFL.txt 成对保留；[清单](../library/fonts.json)记录原始网址、版本和两份 SHA-256。字体文件与各自署名、许可一并分发，不得单独出售。只接受已登记的字体 ID，缺字、缺文件或摘要不符时报错，不悄悄换字体。更换版本时先核实许可并用新 ID 登记，保留历史版原件。撤销指定字体时移除图层 font 并重新检查断行与遮挡。
+
 ## 场景动画
 
 按需在某段添加 `scene`，不改素材入出点、不改声音、无需新插件。原来的 `layers` 仍决定画面顺序；未选中的层按原样绘制。不在明确原样、已锁或受指定叠加范围约束的段上套用新场景。引擎在 [scene.py](../components/scene.py) 与 [scene_paint.py](../components/scene_paint.py)，[联动标题](../components/scene_preset.py) 是可替换的模板，并非另一条视频制作流程。

@@ -6,6 +6,7 @@
 
 | 需求 | 入口 | 主要实现 | 输出与停止条件 |
 |---|---|---|---|
+| 字体选择、动态歌词、缺字 | fonts --text 文案 --specimen | components/typefaces.py | 本地字样，文字层 font 填字体 ID；不下载、不试剪 |
 | 本机环境自检 | skill doctor | workflow.py | 依赖、编码器、字体、镜头注册和数值样例；不等于试剪通过 |
 | 只反推参考片 | index ID 参考目录 | references.py | 只建参考索引和反推工作表，不能当作已看过，也不入片 |
 | 按目录规划电商 | skill plan 目录 --type commerce | batch.py → autorecipe.py | 只选已确认商品与证据；缺活动或卖点依据则不写入 |

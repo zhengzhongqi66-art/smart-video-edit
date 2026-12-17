@@ -2,6 +2,12 @@
 
 2026-12-16 · Windows · Python 3.12.10 · Node.js 26.13.0。以下链接供人核验，运行时不读取它们。源文件由 GitHub 连接器按固定提交读取；只留下审查过的函数和完整 MIT 声明，不导入原仓库其余代码。
 
+## 字体原件与许可
+
+本版包含 8 款未修改的字体。Noto Sans SC、Long Cang、Ma Shan Zheng、Zhi Mang Xing、Liu Jian Mao Cao、站酷小薇体和站酷庆科黄油体取自 [Google Fonts](https://github.com/google/fonts/tree/main/ofl)，霞鹜文楷取自 [LXGW](https://github.com/lxgw/LxgwWenKai)。每款的原始来源、字体及许可的 SHA-256 在[清单](../library/fonts.json)。[字体目录](../library/fonts)按 ID 存放 TTF 和各自含版权声明的 OFL.txt。
+
+遵循 [SIL OFL 1.1](https://openfontlicense.org/open-font-license-official-text/)。字体可用于商业视频标题和字幕。再分发字体软件时保留各自版权及许可文本，遵守保留名称条款，不得单独出售字体。软件、视频素材与媒体示例的授权不由字体许可覆盖。
+
 ## Video Shotcraft
 
 2026-12-17 · [Gallery](https://vincentwei1021.github.io/video-shotcraft/) / [目录索引](https://vincentwei1021.github.io/video-shotcraft/api/library.json)（目录版本 `bdd94be16d60fa8f`）/ [项目及许可](https://github.com/Vincentwei1021/video-shotcraft/blob/main/LICENSE)。为便于检索，仅用类别、卡名、效果 ID 对照 10 类、124 个卡名、150 个效果。27 与 28 共用 light-play-moves。中文标签、参数、时序、程序图形和逐帧绘制为本地实现；不包含上游 TSX、媒体、预览或运行时，不依赖 Remotion、Recordly 或在线服务。

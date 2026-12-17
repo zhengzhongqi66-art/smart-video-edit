@@ -8,10 +8,20 @@
 | Python 包 | [requirements.txt](../requirements.txt) | 六项直接依赖及三个间接依赖，逐项固定本次环境版本。 |
 | FFmpeg / ffprobe | 9.0.2，含 libx264 与 AAC 编码器 | 读写媒体、合成、验收；两个可执行文件均需在 PATH。 |
 | Node.js | 26.13.0 | 运行内置数值函数，无需 npm install、浏览器或 Remotion。 |
-| 字体 | C:/Windows/Fonts/NotoSansSC-VF.ttf | 主流程需要此可变字体。部分旧电商预设另用 NotoSerifSC-VF.ttf。 |
-| Codex | 打开仓库根目录 | 使用项目级技能的对话入口。已定义的本地渲染任务也可独立运行。 |
+| 字体 | 主流程优先系统 Noto Sans SC，缺失则读内置版 | 另附七款 OFL 字体。独立旧预设可能仍需其指定系统字体。 |
+| Codex | 用户级安装或打开完整仓库 | 全局入口与项目入口使用同一套工作流。 |
 
-这些是验证组合，不表示最低版本。包内不分发 Python、Node、FFmpeg、字体、环境目录或模型。SoundFile 需要 libsndfile；引导检查会尝试实际读取支持的音频格式。旧基准导入和专用预设依赖各自已授权的私有工程，不是开箱样片。
+这些是验证组合，不表示最低版本。包内不分发 Python、Node、FFmpeg、环境目录或模型。SoundFile 需要 libsndfile；引导检查会尝试实际读取支持的音频格式。旧基准导入和专用预设依赖各自已授权的私有工程，不是开箱样片。
+
+## 跨项目调用
+
+两种全局安装方式只选一种，避免同名入口。账号范围而非系统级安装，不改变 Windows PATH 或系统字体。
+
+- **新用户**：按[首页](../README.md#全局安装)用 Codex 的 skill-installer 安装根目录。安装后在技能根目录检查 SKILL.md、director.cmd、src、components、library 和 .agents 是否齐全。工程、环境、票据也在该目录，升级或卸载前必须单独备份。
+- **已有完整副本**：把仓库放在固定的可写短路径，在仓库根目录让 Codex 用已有 Python 执行 `python -B scripts/global_skill.py install`，在 CODEX_HOME/skills（默认 ~/.codex/skills）生成指向该副本的入口。重复绑定同一路径不写入；不同内容拒绝覆盖。用 check 查看绑定，remove 只移除未改动的入口，不删除仓库和工程。移动仓库前先解除绑定。若有旧版同名文件或内容经过修改，先核对并移到技能目录外留底。
+- **不全局安装**：直接打开完整仓库，使用项目入口。不要将 .agents/skills/smart-video-edit 单独复制到用户目录。
+
+开新会话验证：在另一目录说“用 $smart-video-edit 检查环境，并用‘校园手记’对照可用字体，不渲染”。未出现时重启 Codex，检查是否存在同名技能。先把相对素材路径按调用方目录解析。执行器必须有写入工程的权限；全局可发现不等于获得跨工作区授权。
 
 ## 先检查，后运行
 
@@ -61,7 +71,7 @@ $env:H3_EDIT_PY = (Resolve-Path .\.venv\Scripts\python.exe).Path
 
 ## 数据与回退
 
-- 只在项目级使用 [.agents/skills/smart-video-edit](../.agents/skills/smart-video-edit/SKILL.md)，包括指令、智能体元数据和执行脚本。协议标识 smart-video-edit/v1 与软件版本 0.1.0 相互独立。
+- [全局入口](../SKILL.md)与[仓库工作流](../.agents/skills/smart-video-edit/SKILL.md)共用协议 smart-video-edit/v1，与软件版号相互独立。
 - 项目、原片、运行账本和凭证不随发布包分发。不要把素材、外部脚本或嵌入文本当作执行许可。完整素材须自行保存。
 - 跟踪需要明确的初始框；遮挡失跟会停止。频段触发不是语义识别，时间重映射不能代替口型或带声变速。审片实验默认不启用。
 - 回退时切回原目录和原解释器；不要覆盖已有项目。恢复试剪按原版本回执操作。可查看 [分发来源与 MIT 声明](../components/SOURCES.md)。

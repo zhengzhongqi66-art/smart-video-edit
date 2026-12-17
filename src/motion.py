@@ -162,11 +162,11 @@ def _wrap_lines(text, font, rows, prefer_pause):
 
 
 @lru_cache(256)
-def _fit_copy(text,size,weight,minimum,width,height):
+def _fit_copy(text,size,weight,minimum,width,height,face=None):
     """Use the same padded glyph metrics as canvas.glyph. No raster for rejected sizes."""
     if width<1 or height<1:
         return None
-    f=c.font(size,weight)
+    f=c.font(size,weight,face)
     # Keep the original one-line design whenever it passes its readability floor.
     for rows,pauses in ((1,False),(2,True),(2,False),(3,True),(3,False)):
         if rows>len(text):break
@@ -201,7 +201,11 @@ def copy_layout(layer,w,h):
     if not (type(minimum) in (int,float) and 1<=minimum<=1024
             and type(align) in (int,float) and 0<=align<=1):
         raise ValueError("最小字号或文字对齐位置超限")
-    return _fit_copy(text,size,weight,minimum,w-badge-30 if chapter else w-10,h)
+    face=None
+    if "font" in layer:
+        from components.typefaces import preflight
+        face=preflight(layer)
+    return _fit_copy(text,size,weight,minimum,w-badge-30 if chapter else w-10,h,face)
 
 
 def words(im,L,r,i,n,col,accent):
@@ -226,7 +230,7 @@ def words(im,L,r,i,n,col,accent):
         ax=0
     glyphs=[]
     for line in lines:
-        m=c.glyph(line,size,weight,col)
+        m=c.glyph(line,size,weight,col,L.get("font"))
         glyphs.append(c.re(m,m.width*k,m.height*k))
     height=sum(m.height for m in glyphs)+gap*(len(lines)-1)
     top=round(y+(h-height)/2)
@@ -246,14 +250,14 @@ def words(im,L,r,i,n,col,accent):
             ink=0
             if count:
                 # Stable baseline: do not re-center a different prefix glyph every frame.
-                ink=m.width if count==len(line) else min(m.width,round(c.font(size,weight).getlength(line[:count])*k))
+                ink=m.width if count==len(line) else min(m.width,round(c.font(size,weight,L.get("font")).getlength(line[:count])*k))
                 p=m.crop((0,0,ink,m.height))
                 im.paste(p,(left,top),p)
             if (offset<typed<=offset+len(line) or offset==typed==0) and (i<dur or (i-dur)//9%2==0):
                 c.line(im,left+ink+4,top,left+ink+4,top+m.height-1,accent,min(6,max(2,round(size*k/25))))
         elif kind in {"reveal","metric"} and dur>0 and i<dur:
             # Stagger across the whole paragraph, not from scratch on each line.
-            f=c.font(size,weight)
+            f=c.font(size,weight,L.get("font"))
             cuts=[0]+[min(m.width,round(f.getlength(line[:j])*k)) for j in range(1,len(line))]+[m.width]
             for j,(a,b) in enumerate(zip(cuts,cuts[1:])):
                 p=ease((i/dur-.46*(offset+j)/max(1,total-1))/.54,curve)
