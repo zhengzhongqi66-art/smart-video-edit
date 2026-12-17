@@ -4,7 +4,7 @@
 
 ## 场景动画
 
-按需在某段添加 `scene`，不改素材入出点、不改声音、无需新插件。原来的 `layers` 仍决定画面顺序；未选中的层按原样绘制。不在明确原样、已锁或受指定叠加范围约束的段上套用新场景。引擎在 [scene.py](components/scene.py) 与 [scene_paint.py](components/scene_paint.py)，[联动标题](components/scene_preset.py) 是可替换的模板，并非另一条视频制作流程。
+按需在某段添加 `scene`，不改素材入出点、不改声音、无需新插件。原来的 `layers` 仍决定画面顺序；未选中的层按原样绘制。不在明确原样、已锁或受指定叠加范围约束的段上套用新场景。引擎在 [scene.py](../components/scene.py) 与 [scene_paint.py](../components/scene_paint.py)，[联动标题](../components/scene_preset.py) 是可替换的模板，并非另一条视频制作流程。
 
 内部接口：`director.cmd skill scene` 查属性、曲线和效果。加 `--project 新ID` 建立 6 秒 24 fps 静音联动标题，可带 `--portrait`、`--title`、`--subtitle`。只生成本机图形与可复剪计划，随后仍走标准 plan / render / delivery verify。按具体版本和秒数查 report 或 skill locate，`scene_at` 按该版快照重算段内参数、各层世界矩阵、局部透明度和效果值，不是像素检测。净版不带场景；纯图形段应当提供干净底片。
 
@@ -30,7 +30,7 @@
 
 ### 第二阶段动画组件
 
-查询能力仍用 `director.cmd skill scene`。可用 `--project 新ID --preset orbit` 建 7 秒、24 fps 的无声演示，支持改标题、副标与竖屏。原有 signal 模板仍是默认。模板只组装数据和生成独立图形，画面走统一执行器。见 [orbit 示例](components/orbit_preset.py) 与 [组件来源](components/SOURCES.md)。
+查询能力仍用 `director.cmd skill scene`。可用 `--project 新ID --preset orbit` 建 7 秒、24 fps 的无声演示，支持改标题、副标与竖屏。原有 signal 模板仍是默认。模板只组装数据和生成独立图形，画面走统一执行器。见 [orbit 示例](../components/orbit_preset.py) 与 [组件来源](../components/SOURCES.md)。
 
 | 入口 | 语义与边界 |
 |---|---|
@@ -45,7 +45,7 @@
 
 ### 第三阶段动画组件
 
-`director.cmd skill scene --project 新ID --preset amber` 仅创建 6.5 秒、24 fps 的本机示范，可改标题、副标和横竖屏。虚构香水与棚景由[示范模板](components/amber_preset.py)绘制，不用客户素材。原片上只加效果时保留 media 底层，在获准区域的装饰层使用以下字段。按原有 render → delivery verify → 带版本 report / skill locate 交付。回执 scene_at 含相机、图层矩阵、景深效果、快门偏移与粒子参数。
+`director.cmd skill scene --project 新ID --preset amber` 仅创建 6.5 秒、24 fps 的本机示范，可改标题、副标和横竖屏。虚构香水与棚景由[示范模板](../components/amber_preset.py)绘制，不用客户素材。原片上只加效果时保留 media 底层，在获准区域的装饰层使用以下字段。按原有 render → delivery verify → 带版本 report / skill locate 交付。回执 scene_at 含相机、图层矩阵、景深效果、快门偏移与粒子参数。
 
 | 控制 | 使用方法和限制 |
 |---|---|
@@ -70,7 +70,7 @@
 | 横条 / 折线 | `chart --project series --title 各段耗时 --csv 实测.csv --unit 秒 --note 本机采样 --style line --digits 2`。默认 bars，可选 --portrait。UTF-8 表头 label,value，2–6 个唯一短标签、非负有限数，等间距类别，不推断缺失值。 |
 | 版本对比 | `chart --project cost --title 渲染耗时 --compare 原工程 早版号 晚版号`。核对指定工程快照、回执、帧范围、模式及全量重绘标记，取单次 elapsed_s，不外推平均性能。 |
 
-**复用方式。** [drivers.bake](components/drivers.py) 把控制轨写进已有 scene，在受支持的段中传入绑定过的 assets、原整轨、段起始帧 offset 及可选 roi、sound。按 scene 属性绑定复用，不要求使用示例样式。跟踪输入限定第一层等比完整视频，框为入点源像素 x/y/宽/高。OpenCV 双向金字塔光流过滤误配，RANSAC 拟合位移与尺度，输出画布偏移 dx、dy 和倍率 extent。纹理、有效点或匹配不足时停止，不自动重识别。需人审漂移和遮挡。
+**复用方式。** [drivers.bake](../components/drivers.py) 把控制轨写进已有 scene，在受支持的段中传入绑定过的 assets、原整轨、段起始帧 offset 及可选 roi、sound。按 scene 属性绑定复用，不要求使用示例样式。跟踪输入限定第一层等比完整视频，框为入点源像素 x/y/宽/高。OpenCV 双向金字塔光流过滤误配，RANSAC 拟合位移与尺度，输出画布偏移 dx、dy 和倍率 extent。纹理、有效点或匹配不足时停止，不自动重识别。需人审漂移和遮挡。
 
 声音按成片时间读 48 kHz 双声道，按帧做 RMS、Hann 窗 FFT 和瞬态检测；level、bass、mid、air 是段内分别归一化的相对量，onset 是节奏候选，不是 BPM、歌词或语义识别。跟踪按重映射后的画面取样，声音按原整轨前进。控制轨、来源指纹与时钟进快照；修改这些输入须重提取。普通重绘和按秒查回执不重复跑分析。
 
@@ -78,7 +78,7 @@
 
 ## 镜头库索引
 
-按镜头用途分类，三卷合并检索。开发成本只用于排期，不作为分类、风格或推荐依据。已实现 150 个效果，对应 124 个配方卡名。效果 ID 与原始分类来自目录对照，中文名称、时序和绘制为本地实现。[设计来源与简化范围](components/SOURCES.md#video-shotcraft)
+按镜头用途分类，三卷合并检索。开发成本只用于排期，不作为分类、风格或推荐依据。已实现 150 个效果，对应 124 个配方卡名。效果 ID 与原始分类来自目录对照，中文名称、时序和绘制为本地实现。[设计来源与简化范围](../components/SOURCES.md#video-shotcraft)
 
 样片时间为 30 fps 默认演示合辑内的分:秒。卷 1 为 01–40（01:31.6）；卷 2 为 41–111（02:54.4）；卷 3 为 112–150（02:03.2）。单组预览或改时长后应按对应版本的回执定位。17、21、26、50、64、145 等有快速切换或闪动。
 
@@ -371,11 +371,11 @@
 
 | 层 | 注册位置 | 用途 |
 | --- | --- | --- |
-| 片种方案 | [recipes.json](library/recipes.json) | shop / fast / story，show / tech，demo / lesson，选择默认组合 |
-| 视觉风格 | [styles.json](library/styles.json) | 背景、正文、强调色、字号粗细、圆角与左右/宽屏/镜像布局 |
-| 动效组合 | [motions.json](library/motions.json) | 标题和副文案的出现方式、缓动时长、画面入场、刻度、焦点脉冲 |
-| 镜头编排 | [staging.py](components/staging.py) | 视觉主次、分区、入场时序、停留；展开成普通可修订图层 |
-| 动画原件 | [motion.py](motion.py) | 按帧绘制，只组合注册过的效果，禁止在素材、计划和私库中执行代码 |
+| 片种方案 | [recipes.json](../library/recipes.json) | shop / fast / story，show / tech，demo / lesson，选择默认组合 |
+| 视觉风格 | [styles.json](../library/styles.json) | 背景、正文、强调色、字号粗细、圆角与左右/宽屏/镜像布局 |
+| 动效组合 | [motions.json](../library/motions.json) | 标题和副文案的出现方式、缓动时长、画面入场、刻度、焦点脉冲 |
+| 镜头编排 | [staging.py](../components/staging.py) | 视觉主次、分区、入场时序、停留；展开成普通可修订图层 |
+| 动画原件 | [motion.py](../src/motion.py) | 按帧绘制，只组合注册过的效果，禁止在素材、计划和私库中执行代码 |
 
 ```powershell
 .\director.cmd library
@@ -383,7 +383,7 @@
 .\director.cmd library add motions lift2 --spec .local/lift2.json
 ```
 
-动效可选 curve 字段：smooth 平滑、quick 快入、settle 缓落、ticks 阶梯。后三种分别用于上移入场、作品落版和输入演示。沿用 [MotionSmith 的纯数学函数](components/SOURCES.md)，只改变图层入场节奏，不改源时钟、保护段或文字结尾位置。长文案在避让框内按汉字和标点测量换行，空间不足时拒绝，不静默截字。
+动效可选 curve 字段：smooth 平滑、quick 快入、settle 缓落、ticks 阶梯。后三种分别用于上移入场、作品落版和输入演示。沿用 [MotionSmith 的纯数学函数](../components/SOURCES.md)，只改变图层入场节奏，不改源时钟、保护段或文字结尾位置。长文案在避让框内按汉字和标点测量换行，空间不足时拒绝，不静默截字。
 
 配置新增时按对应内置样例的字段和范围给出，写入 .local/library 下的新名称；禁止覆盖、脚本、媒体路径和任意插件。新组合可由已有组件直接拼出，不另写渲染器。需要此前没有的动画原件时才在仓库实现一次并测试，再登记可复用参数。新任务存一份 kit 参数和摘要；旧工程不回读已变动的风格。真实坐标聚焦、保护镜头和锁定画面优先，不是每一段都强制套用所有效果。
 
@@ -433,7 +433,7 @@
 
 ### 上游阅读与本机取舍
 
-- [MotionSmith 标题](https://github.com/manuvegax/motionsmith/blob/831b461b2cd0c083a0c421d4a2b98f713857114d/templates/recipes/title-card/piece.js)与[字幕条](https://github.com/manuvegax/motionsmith/blob/831b461b2cd0c083a0c421d4a2b98f713857114d/templates/recipes/lower-third/piece.js)：参考网格、主次错峰和保持阶段的轻运动；本机以 panel、reveal、type、end 等现有层组合，曲线沿用[已登记的数学组件](components/SOURCES.md)。[双画面对照](https://github.com/manuvegax/motionsmith/blob/831b461b2cd0c083a0c421d4a2b98f713857114d/templates/recipes/split-compare/piece.js)要有两份真实依据，本次不拿单一素材伪造前后变化。
+- [MotionSmith 标题](https://github.com/manuvegax/motionsmith/blob/831b461b2cd0c083a0c421d4a2b98f713857114d/templates/recipes/title-card/piece.js)与[字幕条](https://github.com/manuvegax/motionsmith/blob/831b461b2cd0c083a0c421d4a2b98f713857114d/templates/recipes/lower-third/piece.js)：参考网格、主次错峰和保持阶段的轻运动；本机以 panel、reveal、type、end 等现有层组合，曲线沿用[已登记的数学组件](../components/SOURCES.md)。[双画面对照](https://github.com/manuvegax/motionsmith/blob/831b461b2cd0c083a0c421d4a2b98f713857114d/templates/recipes/split-compare/piece.js)要有两份真实依据，本次不拿单一素材伪造前后变化。
 - [Video Shotcraft 镜头分类](https://github.com/Vincentwei1021/video-shotcraft/blob/16e66b021d9d33096c06a45afcfe5615e581dc72/demos/README.md)：按镜头的叙事作用选表达，提取叠页、视觉中心和角色接力的设计思路，不搬组件、品牌画面、字体或运行时。
 - [HyperFrames 时间组织](https://github.com/heygen-com/hyperframes/blob/8a9a8fb3f84407b68d294295d383e8d42eafb05d/README.md)：参考嵌套片段中的独立起点和持续时间。项目仍以自身半开帧区间、原声采样和命名图层执行，无网页或浏览器渲染。
 - [Agentcut 构图插值](https://github.com/deifos/Agentcut/blob/7a4a186fc65b0caa6c4c8236f8fd09ab396ac46e/packages/agentcut/template/runtime/framing.ts)：源时间驱动构图，与包装时钟分离。仍由既有源画面路径处理，不用装饰轨道冒充真实跟焦。

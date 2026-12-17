@@ -11,7 +11,7 @@
 
 ## 二、同一份 project.json 驱动三类片
 
-模板：[介绍](templates/intro.json)、[电商](templates/commerce.json)、[教学](templates/tutorial.json)。复制现有项目时只复用布局与逻辑，重新绑定相关素材和证据。
+模板：[介绍](../templates/intro.json)、[电商](../templates/commerce.json)、[教学](../templates/tutorial.json)。复制现有项目时只复用布局与逻辑，重新绑定相关素材和证据。
 
 | 字段 | 约定 |
 |---|---|

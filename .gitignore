@@ -3,7 +3,6 @@
 !/.gitignore
 !/.gitattributes
 !/README.md
-!/WORKFLOW.md
 !/requirements.txt
 !/director.cmd
 !/src/
@@ -28,15 +27,11 @@
 !/.agents/skills/smart-video-edit/scripts/
 /.agents/skills/smart-video-edit/scripts/*
 !/.agents/skills/smart-video-edit/scripts/workflow.py
-!/SKILL.md
-!/STORYBOARD.md
-!/TRIAL.md
 !/library/
 /library/*
 !/library/styles.json
 !/library/motions.json
 !/library/recipes.json
-!/LIBRARY.md
 !/tests/
 /tests/*
 !/tests/*.py
@@ -70,8 +65,6 @@ __pycache__/
 
 # Public beta files only; no wildcard media exceptions.
 !/VERSION
-!/SUPPORT.md
-!/GUIDE.md
 !/AGENTS.md
 !/scripts/
 /scripts/*
@@ -86,3 +79,11 @@ __pycache__/
 !/showcase/orbit.jpg
 !/showcase/pulse.mp4
 !/showcase/pulse.jpg
+
+!/docs/
+/docs/*
+!/docs/*.md
+!/examples/
+/examples/*
+!/examples/*.md
+!/examples/*.ps1

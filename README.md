@@ -4,7 +4,7 @@
 
 把「照着这条片的节奏做一版」「第 6 秒不要挡住人脸」「保留原声，再出一个净版」变成能复剪的工程。Codex 负责理解需求、策划和选镜；本机执行器负责剪辑、动效、声音、版本和用量记录。没有额外的网页工作台。
 
-[下载内测版](https://github.com/zhengzhongqi66-art/smart-video-edit/releases/tag/v0.1.0) · [环境与启动](SUPPORT.md) · [项目技能](.agents/skills/smart-video-edit/SKILL.md) · [镜头与动效](LIBRARY.md) · [实操手册](GUIDE.md)
+[下载内测版](https://github.com/zhengzhongqi66-art/smart-video-edit/releases/tag/v0.1.0) · [环境与启动](docs/SUPPORT.md) · [项目技能](.agents/skills/smart-video-edit/SKILL.md) · [镜头与动效](docs/LIBRARY.md) · [实操手册](docs/GUIDE.md)
 
 ## 作品与案例
 
@@ -29,7 +29,7 @@
 
 **[循声 · 6.00 秒，有声](showcase/pulse.mp4)**　蓝框跟踪解码后的唱片，三组图形根据声音的低、中、高频变化。看第 3 秒：唱片停在源帧 84，音乐和图形继续前进。它演示了画面和声音如何使用不同的时钟。
 
-以上为压缩预览，点击图片或片名打开 MP4。若浏览器不内嵌播放，可下载后查看。后三个案例提供本地生成入口，见[复现步骤](SUPPORT.md#复现三条代码样片)。
+以上为压缩预览，点击图片或片名打开 MP4。若浏览器不内嵌播放，可下载后查看。后三个案例提供本地生成入口，见[复现步骤](docs/SUPPORT.md#复现三条代码样片)。
 
 ## 在 Codex 里怎么用
 
@@ -50,6 +50,6 @@
 
 **内测边界：** 主输出为 1080p 横屏或竖屏、24/25/30 fps。交付为视频与本地工程，不包含剪映原生草稿导出。默认人工审片；本地执行器不自带模型，不自动向在线渲染服务上传素材。Codex 对话与本地渲染是两个不同环节。
 
-[工作流](WORKFLOW.md) · [分镜](STORYBOARD.md) · [依赖清单](requirements.txt) · [上游来源与声明](components/SOURCES.md)
+[工作流](docs/WORKFLOW.md) · [分镜](docs/STORYBOARD.md) · [依赖清单](requirements.txt) · [上游来源与声明](components/SOURCES.md)
 
 第三方组件的许可仅适用于相应代码。展示视频、截图、品牌和原始素材不随代码另行授权。

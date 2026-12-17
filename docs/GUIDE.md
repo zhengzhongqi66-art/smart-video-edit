@@ -1,10 +1,10 @@
 # 执行与复剪手册
 
-[返回项目首页](README.md) · [安装与自检](SUPPORT.md)
+[返回项目首页](../README.md) · [安装与自检](SUPPORT.md)
 
 ## 项目级 Codex 技能
 
-本仓库提供 [`$smart-video-edit`](.agents/skills/smart-video-edit/SKILL.md)，按 [Codex 的仓库技能目录约定](https://developers.openai.com/codex/skills/) 随项目保存，不安装到全局。入口 [workflow.py](.agents/skills/smart-video-edit/scripts/workflow.py) 与根目录执行器共用一份源码、模板、任务记录及用量账本。只复制 SKILL.md 不能运行。请在**此剪辑仓库**内使用；在其他仓库打开的对话不一定能自动发现它。
+本仓库提供 [`$smart-video-edit`](../.agents/skills/smart-video-edit/SKILL.md)，按 [Codex 的仓库技能目录约定](https://developers.openai.com/codex/skills/) 随项目保存，不安装到全局。入口 [workflow.py](../.agents/skills/smart-video-edit/scripts/workflow.py) 与根目录执行器共用一份源码、模板、任务记录及用量账本。只复制 SKILL.md 不能运行。请在**此剪辑仓库**内使用；在其他仓库打开的对话不一定能自动发现它。
 
 常规任务优先走技能的“仅规划 → 按需补判断 → 授权试剪 → 按版本定位 → 预检修改 → 另出差异”。用户只说目标，下面的内部接口由 Codex 执行：
 
@@ -80,10 +80,10 @@
 ```
 
 - 将 `commerce` 换成 `intro` 或 `tutorial` 可选介绍、教学。ID 用英文字母、数字、下划线或短横线。已有项目不能被 new 覆盖。
-- 新工程自带 [创作单](templates/创作单.md)。未授权的素材、旧价格和商用结论不会随模板继承。三个模板默认无声，需原声或旁白时务必另配音轨。
+- 新工程自带 [创作单](../templates/创作单.md)。未授权的素材、旧价格和商用结论不会随模板继承。三个模板默认无声，需原声或旁白时务必另配音轨。
 - `director.cmd index ref01 "本地参考目录"` 只生成参考索引与反推表，不自动剪入。只需反推、脚本或提示词时不渲染。
 - `director.cmd layers` 查组件；`director.cmd report morning` 返回历史交付数据；带上 `--version 版本号 --at 3.2` 可将 3.2 秒定位到对应段和帧。
-- [工作流和字段](WORKFLOW.md) · [上游函数、版本和许可](components/SOURCES.md) · [本地依赖记录](requirements.txt)
+- [工作流和字段](WORKFLOW.md) · [上游函数、版本和许可](../components/SOURCES.md) · [本地依赖记录](../requirements.txt)
 
 ## 修改和回滚
 

@@ -1,0 +1,48 @@
+# 数据说明 · 从素材到成片
+
+[项目路由](ROUTES.md) · [工作流程](WORKFLOW.md) · [回到首页](../README.md)
+
+用 `director.cmd skill data 关键词` 查表，只读说明，不枚举私人项目。下表里的 `P` 是项目 ID，`V` 是成片版本，`R` 是一次执行的 run_id。路径以仓库根目录为基准；`@/` 表示 `projects/P/`，`V/` 表示该项目的 `versions/V/`。除第一行的通用配置外，下表的运行数据均应留在本机。
+
+| 路径 | 内容与主键 | 写入者 | 使用边界 |
+|---|---|---|---|
+| templates/ 与 library/ | 通用片型、风格、动效、配方 | 维护者 | 可公开；不携带客户素材、活动、密钥或已确认授权 |
+| references/ID/index.json | 参考片索引与分组 | index | 同目录反推与创作.md 辅助分析；不代表获得入片授权 |
+| .local/skill/tickets/T.json | 任务选项、工程成员、输入指纹 | skill plan / resume | 内容绑定的任务票据，不保存试剪授权 |
+| .local/batches/P/ | inventory.json、decision.json、selection.json、state.json 及运行记录 | batch / skill answer | 含本机路径和选镜依据，不作公共素材 |
+| .local/pitches/P/编号/pitch.json | 策划、证据和时间窗 | pitch | 教学按实录核对，变更后重新规划 |
+| @/project.json | 当前可编辑工作稿 | 建档、修改或重连 | 不用于还原已经交付的旧版 |
+| @/sources.lock.json | 素材 ID → 文件 SHA-256 | bind | 路径不是身份。内容变更须复核；不能为消除报错直接替换锁 |
+| @/cache/ | 按内容键保存的视频段、音频和校验记录 | render | 支持复用及验收。缺失会影响旧版校验，不能随便清理 |
+| V/project.json 与 V/sources.lock.json | 渲染时的工作稿与锁快照 | render | 版本回查及修订基准，别手工改写 |
+| V/timeline.json | sections、sources、markers、global_offset、fps | editclock.py | 所看片段到全片和源片的时钟映射 |
+| V/movie.mp4 与 V/captions.srt | 成片及可选外置字幕 | render | 有字幕提示才有 SRT，不默认烧入底片 |
+| V/result.json | version、parent、variant、only、run_id、sha256、sidecars、audio_cache | render | 记录完成结果；有文件不等于验收或人审通过 |
+| .local/skill/changes/编号/ | request.json、completed.json、comparison.json 等 | skill change / preview-change | 修订与比较绑定具体父版，不能对任意版本重放 |
+| @/review/events.json | 审片事件与意见 | review | 只记录明确反馈，技术核验不能代签 |
+| @/review/comparisons/ | 新旧差异片与时钟信息 | review diff | 片内秒数先用 clip_ref 转回对应版本 |
+| @/history/ | 修改、重连前的工作稿备份 | revise / relink | 不是成片目录；先核实父版本与锁再恢复 |
+| usage/P/R.json 与 R.jsonl | 单次资源摘要与事件流 | meter.py | 通过 result.run_id 关联，不用文件修改时间猜测 |
+| usage/P/用量.csv | 已知计量导出 | usage | 同一执行不重复计费；成本与 Token 未知时是 null |
+| @/exports/版本-时间/ | 已核验输出与 delivery.json | delivery export | 交付记录 self_contained=false，不是可独立复剪的素材备份 |
+
+## 工作稿的约束
+
+- **工程**：`schema=1` 表示数据格式，不是软件版本。type 为 intro / commerce / tutorial。canvas 是 [宽, 高, fps]，主流程支持 1920×1080 或 1080×1920，24 / 25 / 30 fps。
+- **素材**：assets 以短 ID 索引，path 指向本地文件；进入时间轴需要 role=source、confirmed=true 及匹配的指纹。参考、未授权和仅分析的文件不得混入。
+- **画面**：segments 按顺序排列，id 唯一，frames 为正整数。layers 从底向上绘制；at 是段内半开帧区间 [开始, 结束)，box 是画布像素 [左, 上, 宽, 高]。media.start 是源片秒数，不是帧数。
+- **声音**：整轨 audio 与各段 sound 不能同时使用。只改变画面并不意味着可截断或替换原声。audio_reused 为 null 时不能解读成命中缓存。
+- **驱动**：scene.controls 是控制轨，scene.inputs 绑定分析来源与时钟。跟踪 roi 是源像素，dx、dy 是画布偏移。图表 value 是真实值，reveal 是显示进度；二者不能互换。
+
+## 从一句反馈查到源帧
+
+以《循声》为例，24 fps 下用户说“3.25 秒”。成片帧为 floor(3.25 × 24) = 78，帧号从 0 算。变速轨在这一段保持源采样序号 84，因此源片位置是 3.50 秒，而音乐仍按成片时钟走。
+
+1. 用实际播放的项目和版本执行 `skill locate P V --at 3.25`。先查 position.frame、segment、segment_frame 和 sources，再查对应的 scene_at / charts_at。
+2. 如果是 --only 局部片，全片帧 = global_offset + 局部片帧。若是对照片，先传 --clip，使用返回的 clip_clock；不要自行二次叠加偏移。
+3. source_frames 是重映射采样表。grid_frame 按工程 fps 计，不代表可变帧率文件的压缩包编号。最后一帧的结束时间不能再当作可定位起点。
+4. 用 result.version 找到回执，用 run_id 查用量；elapsed_s 是本次执行经过时间，不能再与其内部阶段加总。重用旧版视频不算一次新渲染。
+
+## 迁移与隐私
+
+先备份源媒体、项目目录及所需的 .local、references、usage，再换机器。迁移后用 relink 先预检内容指纹。缓存与快照要一并保留，单独复制 MP4 无法恢复可编辑的时间线。交付文件可能含本机路径、文字和来源，发布前另做脱敏；公开预览不是私人工程备份。

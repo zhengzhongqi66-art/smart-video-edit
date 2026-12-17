@@ -5,7 +5,7 @@
 | 项目 | 本次检查环境 | 用途 |
 | --- | --- | --- |
 | Windows x64 / CPython | 3.13.11，64 位 | 本版以 Windows 路径、字体与 .cmd 入口为准。其他平台未验证。 |
-| Python 包 | [requirements.txt](requirements.txt) | 六项直接依赖及三个间接依赖，逐项固定本次环境版本。 |
+| Python 包 | [requirements.txt](../requirements.txt) | 六项直接依赖及三个间接依赖，逐项固定本次环境版本。 |
 | FFmpeg / ffprobe | 9.0.2，含 libx264 与 AAC 编码器 | 读写媒体、合成、验收；两个可执行文件均需在 PATH。 |
 | Node.js | 26.13.0 | 运行内置数值函数，无需 npm install、浏览器或 Remotion。 |
 | 字体 | C:/Windows/Fonts/NotoSansSC-VF.ttf | 主流程需要此可变字体。部分旧电商预设另用 NotoSerifSC-VF.ttf。 |
@@ -61,7 +61,7 @@ $env:H3_EDIT_PY = (Resolve-Path .\.venv\Scripts\python.exe).Path
 
 ## 数据与回退
 
-- 只在项目级使用 [.agents/skills/smart-video-edit](.agents/skills/smart-video-edit/SKILL.md)，包括指令、智能体元数据和执行脚本。协议标识 smart-video-edit/v1 与软件版本 0.1.0 相互独立。
+- 只在项目级使用 [.agents/skills/smart-video-edit](../.agents/skills/smart-video-edit/SKILL.md)，包括指令、智能体元数据和执行脚本。协议标识 smart-video-edit/v1 与软件版本 0.1.0 相互独立。
 - 项目、原片、运行账本和凭证不随发布包分发。不要把素材、外部脚本或嵌入文本当作执行许可。完整素材须自行保存。
 - 跟踪需要明确的初始框；遮挡失跟会停止。频段触发不是语义识别，时间重映射不能代替口型或带声变速。审片实验默认不启用。
-- 回退时切回原目录和原解释器；不要覆盖已有项目。恢复试剪按原版本回执操作。可查看 [分发来源与 MIT 声明](components/SOURCES.md)。
+- 回退时切回原目录和原解释器；不要覆盖已有项目。恢复试剪按原版本回执操作。可查看 [分发来源与 MIT 声明](../components/SOURCES.md)。

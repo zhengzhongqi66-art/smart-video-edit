@@ -179,6 +179,21 @@ def _run(options, prior=None, preview=False, *, ticket=None, project=None, only=
     return batch.exit_code(result)
 
 
+def lookup(action, query):
+    """Read the published route/data index only. Never interpret examples as commands."""
+    filename = {"routes": "ROUTES.md", "data": "DATA.md"}[action]
+    doc = ROOT / "docs" / filename
+    need(doc.resolve() == doc and doc.is_file(), "当前项目缺少说明表：" + filename)
+    rows = [[s.strip() for s in line[1:-1].split("|")]
+            for line in doc.read_text("utf8").splitlines()
+            if line.startswith("|") and line.endswith("|")]
+    need(len(rows) >= 3 and all(len(row) == 4 for row in rows), "说明表格式有误")
+    term = query.strip().casefold()
+    matches = [dict(zip(rows[0], row)) for row in rows[2:]
+               if not term or term in " ".join(row).casefold()]
+    return dict(index=action, document="docs/" + filename, matches=matches, count=len(matches))
+
+
 def cli(argv):
     need(p.ROOT == ROOT and HERE.relative_to(ROOT).as_posix() ==
          ".agents/skills/smart-video-edit/scripts/workflow.py", "只能使用同一项目内的执行器与技能")
@@ -199,6 +214,9 @@ def cli(argv):
     ap = argparse.ArgumentParser(prog="director.cmd skill", allow_abbrev=False)
     sub = ap.add_subparsers(dest="action", required=True)
     add_commands(sub)
+    for cmd, title in (("routes", "查任务路由与停止条件"), ("data", "查文件、字段与数据边界")):
+        index = sub.add_parser(cmd, allow_abbrev=False, help=title)
+        index.add_argument("query", nargs="?", default="", help="关键词；省略时列出全部")
     sub.add_parser("shots", help="检索本地镜头库、建立样片或参数镜头工程")
     sub.add_parser("scene", help="查询场景能力或建立多层联动标题工程")
     sub.add_parser("drive", help="按来源建数据图、跟踪、声音联动或变速工程")
@@ -226,7 +244,9 @@ def cli(argv):
     loc.add_argument("--clip", help="所看差异片一侧的 clip_ref，--at 为片内时间")
     a = ap.parse_args(argv)
     code = 0
-    if a.action in ("change", "preview-change"):
+    if a.action in ("routes", "data"):
+        result = lookup(a.action, a.query)
+    elif a.action in ("change", "preview-change"):
         result = change_cli(a)
         code = 2 if result.get("needs_clarification") else 0
     elif a.action == "doctor":
