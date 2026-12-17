@@ -6,7 +6,7 @@ import direction
 import editclock
 import library
 import pipeline
-import test_batch
+from tests import test_batch
 from components import staging
 
 

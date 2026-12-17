@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from PIL import Image,ImageChops
 import motion
 import pipeline
-import test_batch
+from tests import test_batch
 from components import layer_policy as rules
 
 

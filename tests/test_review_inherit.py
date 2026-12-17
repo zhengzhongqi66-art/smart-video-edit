@@ -2,7 +2,7 @@
 import unittest
 
 import review
-import test_review
+from tests import test_review
 
 
 class ReviewInheritance(unittest.TestCase):

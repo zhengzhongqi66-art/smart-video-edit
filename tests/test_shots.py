@@ -9,7 +9,7 @@ from PIL import Image
 import motion
 import pipeline as p
 import editclock
-import test_batch
+from tests import test_batch
 from components import shotlib as lib
 
 

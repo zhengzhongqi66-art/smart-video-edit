@@ -7,7 +7,7 @@ import editclock
 import library
 import motion
 import pipeline
-import test_batch
+from tests import test_batch
 from tests.test_staging import fixture
 from components.arrangement import decide
 
