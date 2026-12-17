@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "type": "tutorial",
+  "title": "",
+  "canvas": [
+    1920,
+    1080,
+    30
+  ],
+  "accent": "#c1fa4e",
+  "assets": {
+    "screen": {
+      "path": "media/screen.mp4",
+      "role": "source",
+      "confirmed": false
+    }
+  },
+  "audio": null,
+  "segments": [
+    {
+      "id": "step",
+      "label": "功能入口",
+      "frames": 150,
+      "layers": [
+        {
+          "kind": "media",
+          "src": "screen",
+          "box": [
+            694,
+            138,
+            1152,
+            812
+          ],
+          "fit": "contain",
+          "start": 0
+        },
+        {
+          "kind": "chapter",
+          "box": [
+            88,
+            93,
+            470,
+            68
+          ],
+          "number": "01",
+          "text": "操作指引",
+          "rise": 14
+        },
+        {
+          "kind": "reveal",
+          "box": [
+            84,
+            346,
+            570,
+            140
+          ],
+          "text": "第一步",
+          "size": 115,
+          "name": "hero",
+          "rise": 16
+        },
+        {
+          "kind": "reveal",
+          "box": [
+            84,
+            500,
+            570,
+            140
+          ],
+          "text": "定位入口",
+          "size": 115,
+          "at": [
+            47,
+            150
+          ],
+          "rise": 15,
+          "color": "accent",
+          "name": "detail"
+        },
+        {
+          "kind": "ruler",
+          "box": [
+            88,
+            870,
+            480,
+            30
+          ]
+        }
+      ],
+      "clean_layers": [
+        {
+          "kind": "media",
+          "src": "screen",
+          "fit": "contain"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "type": "intro",
+  "title": "",
+  "canvas": [
+    1920,
+    1080,
+    30
+  ],
+  "accent": "#c1fa4e",
+  "assets": {
+    "cover": {
+      "path": "media/cover.jpg",
+      "role": "source",
+      "confirmed": false
+    },
+    "demo": {
+      "path": "media/demo.mp4",
+      "role": "source",
+      "confirmed": false
+    }
+  },
+  "audio": null,
+  "segments": [
+    {
+      "id": "hook",
+      "label": "产品开场",
+      "frames": 90,
+      "layers": [
+        {
+          "kind": "orbit",
+          "box": [
+            993,
+            104,
+            862,
+            862
+          ]
+        },
+        {
+          "kind": "media",
+          "src": "cover",
+          "box": [
+            1027,
+            148,
+            746,
+            766
+          ],
+          "fit": "contain",
+          "enter": [
+            150,
+            0
+          ],
+          "rise": 16
+        },
+        {
+          "kind": "chapter",
+          "text": "产品介绍",
+          "number": "01",
+          "box": [
+            96,
+            104,
+            463,
+            64
+          ],
+          "rise": 14
+        },
+        {
+          "kind": "reveal",
+          "name": "hero",
+          "text": "产品名称",
+          "size": 146,
+          "box": [
+            84,
+            331,
+            854,
+            176
+          ],
+          "rise": 21
+        },
+        {
+          "kind": "type",
+          "name": "benefit",
+          "text": "一句话说明用途",
+          "size": 75,
+          "at": [
+            21,
+            90
+          ],
+          "box": [
+            94,
+            548,
+            833,
+            124
+          ],
+          "color": "accent",
+          "rise": 46
+        },
+        {
+          "kind": "ruler",
+          "box": [
+            96,
+            916,
+            744,
+            34
+          ]
+        },
+        {
+          "kind": "sweep",
+          "at": [
+            76,
+            90
+          ]
+        }
+      ]
+    },
+    {
+      "id": "show",
+      "label": "连续原速展示",
+      "frames": 150,
+      "protect": true,
+      "layers": [
+        {
+          "kind": "media",
+          "src": "demo",
+          "fit": "contain"
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "label": "片尾",
+      "frames": 66,
+      "layers": [
+        {
+          "kind": "media",
+          "src": "cover",
+          "blur": true,
+          "brightness": 0.16
+        },
+        {
+          "kind": "end",
+          "name": "brand",
+          "text": "产品名称",
+          "box": [
+            270,
+            394,
+            1380,
+            212
+          ],
+          "size": 152,
+          "rise": 20,
+          "align": 0.5
+        }
+      ],
+      "clean_layers": [
+        {
+          "kind": "media",
+          "src": "cover",
+          "fit": "contain"
+        }
+      ]
+    }
+  ]
+}

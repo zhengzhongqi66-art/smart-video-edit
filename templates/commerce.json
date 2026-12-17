@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "type": "commerce",
+  "title": "",
+  "canvas": [
+    1080,
+    1920,
+    25
+  ],
+  "accent": "#ffc978",
+  "assets": {
+    "take": {
+      "path": "media/take.mp4",
+      "role": "source",
+      "confirmed": false
+    }
+  },
+  "audio": null,
+  "segments": [
+    {
+      "id": "open",
+      "label": "商品展示",
+      "frames": 250,
+      "bg": "#360e0b",
+      "layers": [
+        {
+          "kind": "orbit",
+          "box": [
+            804,
+            12,
+            222,
+            222
+          ]
+        },
+        {
+          "kind": "reveal",
+          "box": [
+            70,
+            48,
+            798,
+            128
+          ],
+          "text": "商品名称",
+          "size": 106,
+          "name": "hero",
+          "rise": 18,
+          "color": "#ffe7bb"
+        },
+        {
+          "kind": "ruler",
+          "box": [
+            75,
+            184,
+            673,
+            20
+          ]
+        },
+        {
+          "kind": "media",
+          "box": [
+            72,
+            240,
+            936,
+            1678
+          ],
+          "src": "take",
+          "fit": "contain"
+        }
+      ],
+      "clean_layers": [
+        {
+          "kind": "media",
+          "src": "take",
+          "fit": "contain"
+        }
+      ]
+    }
+  ]
+}

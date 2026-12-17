@@ -1,0 +1,12 @@
+# Tested local Python 3.13 editing environment. FFmpeg/ffprobe, Node and fonts are separate.
+numpy==2.3.5
+Pillow==12.1.0
+opencv-contrib-python-headless==4.13.0.90
+psutil==7.2.1
+soundfile==0.14.0
+fonttools==4.61.1
+
+# Transitive runtime dependencies, CPython 3.13 on Windows x64
+cffi==2.0.0
+pycparser==2.23
+typing-extensions==4.15.0

@@ -1,0 +1,44 @@
+{
+  "shop": {
+    "label": "电商 · 开箱展示",
+    "type": "commerce",
+    "style": "paper",
+    "motion": "spring"
+  },
+  "fast": {
+    "label": "电商 · 轻快短句",
+    "type": "commerce",
+    "style": "citrus",
+    "motion": "lift"
+  },
+  "story": {
+    "label": "电商 · 情境叙事",
+    "type": "commerce",
+    "style": "plum",
+    "motion": "gallery"
+  },
+  "show": {
+    "label": "介绍 · 作品优先",
+    "type": "intro",
+    "style": "graphite",
+    "motion": "gallery"
+  },
+  "tech": {
+    "label": "介绍 · 功能对比",
+    "type": "intro",
+    "style": "blueprint",
+    "motion": "report"
+  },
+  "demo": {
+    "label": "教学 · 真实操作",
+    "type": "tutorial",
+    "style": "ink",
+    "motion": "direct"
+  },
+  "lesson": {
+    "label": "教学 · 文本输入",
+    "type": "tutorial",
+    "style": "blueprint",
+    "motion": "console"
+  }
+}

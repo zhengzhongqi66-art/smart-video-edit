@@ -1,0 +1,160 @@
+"""Explicit per-segment overlay scopes. No source editing, asset inference or inherited grants."""
+from copy import deepcopy
+from pathlib import Path
+
+from pipeline import digest, ident, need
+from editclock import frame_span, hits, overlaps
+from storyboard import frame
+
+LIGHTS = ("flare", "ribbon", "inkburst")
+KINDS = ("focus", "orbit", "label") + LIGHTS
+
+
+def request(args):
+    """Freeze the exact scope, not an account-wide permission or a rendering grant."""
+    if not (args.overlay or args.keep or args.avoid_box):
+        return None
+    need(args.type, "指定叠加或原样段时须使用单项目")
+    need(len(args.keep)==len(set(args.keep)), "原样段重复")
+    recipe=dict(keep=[ident(s) for s in args.keep], overlay=args.overlay, avoid=args.avoid_box,
+                compiler=digest(Path(__file__)))
+    if any(r.partition(":")[2].partition(":")[0] in LIGHTS for r in args.overlay):
+        from motion import KINDS as available
+        need("lightfield" in available, "本工作区没有场内光效组件，不能替换成其他效果")
+        recipe["lightfield"]=digest(Path(__file__).with_name("lightfield.py"))
+    return recipe
+
+
+def region(raw,canvas):
+    if raw=="full":return [0,0,*canvas[:2]]
+    rect=[int(x) for x in raw.split(",")]
+    need(len(rect)==4,"区域应为 x,y,宽,高")
+    x,y,w,h=rect
+    need(0<=x<x+w<=canvas[0] and 0<=y<y+h<=canvas[1],"区域越出成片画幅")
+    return rect
+
+
+def effect(spec,number,canvas,n):
+    name=spec["effect"]
+    need(name in KINDS,"未登记的叠加效果")
+    a,b=frame_span(spec["at"],n)
+    x,y,w,h=spec["box"]
+    need(0<=x<x+w<=canvas[0] and 0<=y<y+h<=canvas[1] and min(w,h)>=32,"叠加区域过小或越界")
+    layer=dict(kind=name,at=[a,b],box=[x,y,w,h],name=f"overlay_{number}")
+    if name=="focus":
+        # The stroke has thickness on both sides. Keep it inside the requested box.
+        layer.update(box=[x+4,y+4,w-8,h-8],rise=0)
+    elif name=="orbit":
+        need(min(w,h)>=56,"轨道框过小")
+        layer.update(box=[x+10,y+10,w-20,h-20])
+    elif name=="label":
+        from motion import copy_layout
+        text=spec.get("text")
+        need(isinstance(text,str) and text.strip() and len(text)<=40,"叠字需给出实际文案")
+        layer.update(kind="reveal",text=text,rise=min(round(canvas[2]*.3),(b-a)//3),
+                     color="#ffffff",align=.5,weight=820,size=min(96,round(h*.62)))
+        need(copy_layout(layer,w,h),"文案放不下，请调整叠字区域")
+    else:
+        from motion import KINDS as available
+        need("lightfield" in available,"缺少场内光效组件")
+        from components.lightfield import validate_tracks
+        end=b-a-1
+        need(end>=3,"光效至少四帧")
+        if name=="flare":
+            keys=[[0,60,145,76,18,.72],[end,420,125,76,18,.72]]
+        elif name=="ribbon":
+            keys=[[0,9,196,215,137,.72],[end,243,137,473,68,.72]]
+        else:
+            keys=[[0,240,135,140,96,.75],[end,240,135,155,105,.24]]
+        layer.update(kind="lightfield",space=[480,270],tracks=[dict(mode=name,keys=keys)],
+                     rise=min(5,end//3),fall=min(5,end//3))
+        validate_tracks(layer,b-a)
+    return layer
+
+
+def prepare(brief,request):
+    """Called only for a fresh plan. Keep the same selected IDs, markers and ranges."""
+    if not request:return
+    by_id={s["id"]:s for s in brief["shots"]}
+    canvas=brief["canvas"];fps=canvas[2]
+    def shot(sid):
+        need(sid in by_id,"未找到指定段："+sid)
+        s=by_id[sid]
+        need(not any(s.get(k) for k in ("pauses","locks","overlays","effects","panel","focus")),
+             "已有锁定、拆段或手工布局，不能隐式覆盖")
+        return s
+    for sid in request["keep"]:
+        shot(sid)["layer_policy"]=dict(mode="keep",effects=[])
+    avoided=set()
+    for raw in request["avoid"]:
+        sid,sep,box=raw.partition(":")
+        need(sep,"避让区缺少段名或坐标")
+        shot(sid).setdefault("avoid",[]).append(dict(box=region(box,canvas)))
+        avoided.add(sid)
+    for raw in request["overlay"]:
+        p=raw.split(":",5)
+        need(len(p) in (2,4,5,6),"叠加须指定 段:效果[:起秒:止秒[:区域[:文案]]]")
+        sid,name=p[:2]
+        s=shot(sid)
+        n=round((s["range"][1]-s["range"][0])*fps)
+        policy=s.setdefault("layer_policy",dict(mode="overlay",effects=[]))
+        need(policy["mode"]=="overlay",sid+" 同时要求原样与叠加，请先确认")
+        at=[frame(float(k),fps) for k in p[2:4]] if len(p)>2 else [0,n]
+        spec=dict(effect=name,at=at,box=region(p[4] if len(p)>4 else "full",canvas))
+        need((name=="label")==(len(p)==6),"只有叠字需要提供文案")
+        if name=="label":
+            from storyboard import check_copy
+            spec["text"]=p[5]
+            check_copy(dict(text=p[5],claims=s.get("claims",[])),brief.get("product"),sid)
+        need(spec not in policy["effects"],"不能重复叠加同一效果")
+        effect(spec,len(policy["effects"]),canvas,n)
+        policy["effects"].append(spec)
+    for s in by_id.values():
+        if "layer_policy" in s:
+            s["protect"]=True
+            s["layout"]="full"
+            check_avoid(s,round((s["range"][1]-s["range"][0])*fps))
+        if s["id"] in avoided:
+            need(s.get("layer_policy",{}).get("mode")=="overlay","避让区须对应本次明确指定的叠加段")
+
+
+def check_avoid(seg,n):
+    for spec in seg["layer_policy"]["effects"]:
+        for avoid in seg.get("avoid",[]):
+            need(not (overlaps(spec["at"],avoid.get("at",[0,n])) and hits(spec["box"],avoid["box"])),
+                 seg["id"]+" 叠加范围与避让区冲突，请缩小范围或更换位置")
+
+
+def layers(policy,canvas,n):
+    effects=policy["effects"]
+    need(type(effects) is list and policy["mode"]==("overlay" if effects else "keep"),
+         "叠加策略与效果清单不符")
+    return [effect(spec,j,canvas,n) for j,spec in enumerate(effects)]
+
+
+def install(project,items):
+    for seg in project["segments"]:
+        policy=items[seg["id"]].get("layer_policy")
+        if not policy:continue
+        need(seg.get("protect") and not seg.get("locks") and len(seg["layers"])==1
+             and "clean_layers" not in seg,"只可在新规划的原画段叠加")
+        seg["layer_policy"]=deepcopy(policy)
+        seg["clean_layers"]=deepcopy(seg["layers"])
+        seg["layers"].extend(layers(policy,project["canvas"],seg["frames"]))
+
+
+def validate(seg,canvas):
+    """A policy authorizes exactly its graphic layers, never a retime or media replacement."""
+    n=seg["frames"]
+    base=seg.get("clean_layers",[])
+    need(seg.get("protect") and len(base)==1 and base[0]["kind"]=="media"
+         and base[0].get("fit")=="contain" and set(base[0])<={"kind","src","start","fit"},
+         "叠加段必须保留完整原速底片")
+    check_avoid(seg,n)
+    need(seg["layers"]==base+layers(seg["layer_policy"],canvas,n),"叠加超出本次指定的类型、轨迹或时空范围")
+
+
+def report(policy,clean=False):
+    return dict(mode="clean" if clean else policy["mode"],effects=[] if clean else policy["effects"],
+                picture_fixed=True,reason="净版不叠加" if clean else
+                ("保留底片，仅叠加指定效果" if policy["effects"] else "本段明确要求原样"))

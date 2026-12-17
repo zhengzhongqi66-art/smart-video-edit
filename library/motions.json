@@ -1,0 +1,59 @@
+{
+  "spring": {
+    "label": "开场揭示",
+    "headline": "reveal",
+    "detail": "type",
+    "rise_s": 0.48,
+    "picture": "side",
+    "ruler": true,
+    "pulse": true
+  },
+  "console": {
+    "label": "输入演示",
+    "curve": "ticks",
+    "headline": "type",
+    "detail": "reveal",
+    "rise_s": 0.86,
+    "picture": "none",
+    "ruler": true,
+    "pulse": false
+  },
+  "gallery": {
+    "label": "作品落版",
+    "curve": "settle",
+    "headline": "end",
+    "detail": "reveal",
+    "rise_s": 0.67,
+    "picture": "fade",
+    "ruler": false,
+    "pulse": false
+  },
+  "direct": {
+    "label": "克制直切",
+    "headline": "reveal",
+    "detail": "reveal",
+    "rise_s": 0.12,
+    "picture": "none",
+    "ruler": false,
+    "pulse": false
+  },
+  "lift": {
+    "label": "上移入场",
+    "curve": "quick",
+    "headline": "reveal",
+    "detail": "metric",
+    "rise_s": 0.54,
+    "picture": "up",
+    "ruler": true,
+    "pulse": false
+  },
+  "report": {
+    "label": "章节数字",
+    "headline": "reveal",
+    "detail": "metric",
+    "rise_s": 0.38,
+    "picture": "fade",
+    "ruler": true,
+    "pulse": true
+  }
+}

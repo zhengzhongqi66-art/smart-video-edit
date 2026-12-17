@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+components/MIT-*.txt -text
+*.mp4 binary
+*.wav binary
+*.png binary
+*.jpg binary

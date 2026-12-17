@@ -1,0 +1,56 @@
+{
+  "paper": {
+    "label": "温纸 · 暖底深字",
+    "bg": "#f5f0e5",
+    "fg": "#102e30",
+    "accent": "#b43d1f",
+    "weight": 820,
+    "radius": 16,
+    "layout": "split"
+  },
+  "ink": {
+    "label": "深海 · 操作清晰",
+    "bg": "#0e1723",
+    "fg": "#edf4ff",
+    "accent": "#94daff",
+    "weight": 700,
+    "radius": 8,
+    "layout": "wide"
+  },
+  "citrus": {
+    "label": "青柠 · 鲜明对比",
+    "bg": "#12170e",
+    "fg": "#f8fbe7",
+    "accent": "#cbf969",
+    "weight": 870,
+    "radius": 32,
+    "layout": "split"
+  },
+  "plum": {
+    "label": "莓果 · 暖色叙事",
+    "bg": "#211029",
+    "fg": "#fff0ed",
+    "accent": "#ffa583",
+    "weight": 770,
+    "radius": 26,
+    "layout": "mirror"
+  },
+  "graphite": {
+    "label": "黑白 · 作品优先",
+    "bg": "#101113",
+    "fg": "#FCF8EE",
+    "accent": "#BFE5D2",
+    "weight": 650,
+    "radius": 0,
+    "layout": "wide"
+  },
+  "blueprint": {
+    "label": "蓝图 · 技术说明",
+    "bg": "#E9F3FF",
+    "fg": "#102A49",
+    "accent": "#155DCC",
+    "weight": 740,
+    "radius": 6,
+    "layout": "mirror"
+  }
+}
