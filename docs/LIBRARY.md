@@ -2,6 +2,18 @@
 
 目标：第一次把判断固化成规则或模板。第二批只换素材。常规执行不需要对话、私有模型、账户、联网推理或按片生成脚本。用户仍只需要对 Codex 说话；下面是维护者用的本机接口。
 
+## flow：通用动效与跟奏
+
+调色独立于动效。只要暖调暗角走 `flow tone`（printtone 层，vignette 0–0.8），不用创建谱带；明确允许改底片时才给 classical 加 --warm。标题可按需加 --composer、--subtitle；主标、上标和副标分别以 headline、composer、subtitle 定位。封装层沿用动画引擎按段缓存，改动外观仍需重绘所在段，不等于零渲染。
+
+先查 `director.cmd flow`。按交付物选最小入口，不按“钢琴”“音乐”“粒子”单个词触发组合。原项目改字或移动先按确切版本 locate / change；不要重建。只随音量变化走 skill drive；普通粒子发射走 scene；光源、折射走 lightfield。以下是 Codex 内部操作，用户不用填表。
+
+- 通用层：gather（聚字，text、font）、trail（路径揭示，width）。可直接放在商品、教学、MV 等已允许包装的图层框，遵守保护和素材规则；独立建档只覆盖单片 intro / tutorial。flowfx 的 axis、envelope、shape_dust 可单独处理曲率、边缘渐隐和任意灰度轮廓收拢，不读取 MIDI。自定义动效不等于物体识别。
+- 分析：`flow align --video 源片 --approved-sources --start 源秒 --seconds 长度 --midi 已核准谱.mid --track 轨号`。可选 mido，仅此路径需要，不自动安装。使用原序，或按已核实的演奏次序重复指定 `--span 起拍 止拍`（左闭右开，可跳过或重播）。只对完整所选谱段做动态时间规整；非自动识曲或自动判反复。分析范围 ≤299 秒。平台差异、错音、反复不一致需人工复核；similarity 不是准确率。可换成 `--calibrated 本地表` 导入已核准的 beat,source_sec,midi 三列，注释以 # 开头。返回 sync，不试剪。
+- 建档：`flow title|trail|score|classical --video 源片 --approved-sources --project 新ID --start 源秒 --frames 帧数 --fps 24`。title、classical 先做字样检查，再加 --title / --font。score、classical 必须提供 --sync 和 --reviewed-sync，只在确实核对后使用。核对授权包括原声、谱源和实际用途。只加谱带不加片名选 score。组合模板不是历史成片像素复刻，呈现单行旋律而非双手印刷谱；不自动改色调或声音。
+- 外观：--ink / --halo 为 RGB 颜色，--dust 为粒子强度 0–1，--bend 为相对框高的有符号振幅（±0.2 内）。跟奏粒子仅在右侧聚集，左侧只淡出。另可在项目层调 softness。缓存键不含这些外观值；换轨或反复顺序复用音频特征，换视频或分析范围重新计算。无须再次读取乐谱即可重画已建项目。改动原声、源入点或段时钟须重新绑定。
+- 仅在授权试剪后走 render → delivery verify → report --version；clean 移除包装。批量、教学验收和电商物料审批仍按原工作流，flow 不绕过专用流程。
+
 ## 项目字体库
 
 对话中点名字体即可。内部用 `director.cmd fonts --text "实际文案" --specimen` 检查覆盖并在 work/typeproofs 创建字样对照（不加 --specimen 则只读）。候选全缺字时不输出字样。按实际文案挑选，特别注意简繁、标点与生僻字。只从本地读取，不安装或联网。
