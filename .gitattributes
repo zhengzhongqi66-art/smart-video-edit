@@ -1,8 +1,10 @@
 * text=auto eol=lf
 *.cmd text eol=crlf
+# Keep upstream notices byte-for-byte. Font and OFL hashes are pinned in library/fonts.json.
 components/MIT-*.txt -text
 library/fonts/*/OFL.txt -text -whitespace
 library/fonts/*/*.ttf binary
+# Previews are binary; source SVGs remain reviewable as UTF-8 text.
 *.mp4 binary
 *.wav binary
 *.png binary
