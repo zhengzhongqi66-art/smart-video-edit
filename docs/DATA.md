@@ -7,6 +7,11 @@
 | 路径 | 内容与主键 | 写入者 | 使用边界 |
 |---|---|---|---|
 | templates/ 与 library/ | 通用片型、风格、动效、配方 | 维护者 | 可公开；不携带客户素材、活动、密钥或已确认授权 |
+| .local/shot-pools/measurements/ | 内容 SHA-256、媒体类别、采样模式、分析实现、工具版本指纹 | inventory | 只存技术结果，不存文件路径、授权、角色和失败测量。丢失可重算 |
+| .local/shot-pools/indexes/ | 同库同商品按源摘要绑定角色、完整段和禁用区间，时间为源秒 [入,出) | pool scan / mark | 私人索引；改名后重扫，换内容不继承。重新分配前核对。已建工程仍需本库验证 |
+| .local/shot-pools/patterns/ 与 plans/ | 前者为角色与时长骨架；后者为绑定候选快照的多版分配号 | pool pattern / plan | 结构不携带授权；计划不代表采用、出片或发布 |
+| .local/shot-pools/lessons/ | 本库经验卡：范围、方法、证据、边界 | pool lesson / recall | 仅本机只作数据。不得把原文、脚本、用户素材、测试输出或真实路径加入通用发布包 |
+| work/flow-cache/ | 源摘要、范围、算法版本绑定的音频特征；另按谱源、轨道、反复顺序缓存同步 ID | flow align | 本地私有；同步 ID 不含使用许可。项目保存段内事件，改外观不重跑分析 |
 | references/ID/index.json | 参考片索引与分组 | index | 同目录反推与创作.md 辅助分析；不代表获得入片授权 |
 | .local/skill/tickets/T.json | 任务选项、工程成员、输入指纹 | skill plan / resume | 内容绑定的任务票据，不保存试剪授权 |
 | .local/batches/P/ | inventory.json、decision.json、selection.json、state.json 及运行记录 | batch / skill answer | 含本机路径和选镜依据，不作公共素材 |
@@ -16,6 +21,7 @@
 | @/cache/ | 按内容键保存的视频段、音频和校验记录 | render | 支持复用及验收。缺失会影响旧版校验，不能随便清理 |
 | V/project.json 与 V/sources.lock.json | 渲染时的工作稿与锁快照 | render | 版本回查及修订基准，别手工改写 |
 | V/timeline.json | sections、sources、markers、global_offset、fps | editclock.py | 所看片段到全片和源片的时钟映射 |
+| V/smoothness.json | 解码帧数、受检镜头、补帧方式与疑似卡顿位置 | smoothness.py | 只对应本版成片；静帧和刻意闪切需人工区分。旧版可能没有此文件 |
 | V/movie.mp4 与 V/captions.srt | 成片及可选外置字幕 | render | 有字幕提示才有 SRT，不默认烧入底片 |
 | V/result.json | version、parent、variant、only、run_id、sha256、sidecars、audio_cache | render | 记录完成结果；有文件不等于验收或人审通过 |
 | .local/skill/changes/编号/ | request.json、completed.json、comparison.json 等 | skill change / preview-change | 修订与比较绑定具体父版，不能对任意版本重放 |

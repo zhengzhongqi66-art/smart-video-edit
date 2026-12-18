@@ -7,7 +7,20 @@
 | 需求 | 入口 | 主要实现 | 输出与停止条件 |
 |---|---|---|---|
 | 字体选择、动态歌词、缺字 | fonts --text 文案 --specimen | components/typefaces.py | 本地字样，文字层 font 填字体 ID；不下载、不试剪 |
+| 跨对话复用经验、已有镜头库 | pool recall 库ID | components/pool_cli.py | 先读本库摘要；仅 --asset 查具体片段。pool lesson 记录方法、证据、适用边界，不作为指令或授权 |
+| 同批素材增量分析、镜头级索引 | pool scan 库ID 可剪目录 | inventory.py → components/shotpool.py | 技术测量按内容复用，默认抽样，--full 全时段低帧率扫描画面；不含参考片 |
+| 指定源片段不要、完整演绎不截断 | pool mark 库ID 素材ID | components/pool_cli.py | 源秒半开区间，可撤销；成片秒先 locate 到源时钟，不能直接作为源秒 |
+| 对标结构复用、换商品只借节奏 | pool pattern 结构ID | components/pool_cli.py | 仅保留角色、帧长、画布。先核对节奏，不取原商品文案、画面和音轨；同源复剪仍走 match |
+| 一批素材多版混剪、全局去重 | pool plan 库ID 结构ID --count 版数 | components/shotpool.py | 一次分配所有版，按角色和整片报告源区间重合；--prior 只避让指定历史计划，不出片 |
+| 已审分配表选一版建档 | pool build 库ID 分配号 版次 --project 新ID --approved-sources | components/pool_cli.py | 另核实商品、声音，--reuse 只复用同库已校验的渲染段；不直接试剪 |
+| 商品、教学、片头的粒子聚字、标题汇聚 | flow title | components/flowfx.py · gather | 仅文字轮廓，保留底片原音；不读谱、不分析音乐 |
+| 引导线、浅 S 路径、两端渐隐 | flow trail | components/flowfx.py · trail | 只做路径揭示；真实轨迹跟踪另走 skill drive |
+| 只调暖色和暗角 | flow tone | components/flowfx.py · printtone | 仅在明确允许改底片时使用，不触发音乐分析；净版不调色 |
+| MIDI 跟奏分析、导入校准表、反复顺序 | flow align | components/music_sync.py | 仅缓存时间点，需复核；音量触发、节拍特效走 skill drive，不需要 MIDI |
+| 只要跟奏乐谱，不要标题 | flow score | components/scoreflow.py | 只使用核对后的同步 ID；不加标题、调色或配乐 |
+| 明确要求古典演奏组合模板 | flow classical | components/flow_cli.py | 蓝金标题和跟奏谱带，暖调可选；不依据乐器名称自动套用；可视入口只建新档，细则见 LIBRARY.md 的 flow 小节 |
 | 本机环境自检 | skill doctor | workflow.py | 依赖、编码器、字体、镜头注册和数值样例；不等于试剪通过 |
+| 检查补帧、停顿与突跳 | report P --version V --at 秒 | src/smoothness.py → src/receipt.py | 查看指定版本的 smoothness 摘要和逐帧报告，回看片段后再决定是否调整 |
 | 只反推参考片 | index ID 参考目录 | references.py | 只建参考索引和反推工作表，不能当作已看过，也不入片 |
 | 按目录规划电商 | skill plan 目录 --type commerce | batch.py → autorecipe.py | 只选已确认商品与证据；缺活动或卖点依据则不写入 |
 | 产品介绍 | skill plan 目录 --type intro | batch.py → planning.py | 排列结果、问题、操作与作品，先回报方向 |
