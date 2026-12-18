@@ -28,6 +28,12 @@ class IndexTest(unittest.TestCase):
                 self.assertIn("--approved-sources", row["入口"])
         self.assertEqual(self.lookup("routes", "没有此项; render P"), [])
 
+    def test_flow_scope(self):
+        rows = self.lookup("routes")
+        choices = {r["入口"] for r in rows if r["入口"].startswith("flow ")}
+        self.assertEqual(choices, {"flow title","flow trail","flow tone","flow align","flow score","flow classical"})
+        self.assertEqual([r["入口"] for r in self.lookup("routes","粒子聚字")], ["flow title"])
+
     def test_data_filter(self):
         self.assertEqual(self.lookup("data", "TIMELINE.JSON")[0]["路径"], "V/timeline.json")
         self.assertTrue(any("run_id" in row["内容与主键"] for row in self.lookup("data", "result.json")))

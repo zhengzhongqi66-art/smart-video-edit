@@ -86,6 +86,9 @@ class DirectorTest(unittest.TestCase):
         for kind in p.motion.KINDS:
             layer=dict(kind=kind,box=[15,15,280,140],rise=2)
             if kind in ("media","seam"):layer["src"]="image"
+            if kind=="gather":layer.update(text="轮廓",font="zcoolxiaowei")
+            if kind=="printtone":layer.update(vignette=.65)
+            if kind=="scoreflow":layer["events"]=[[1,71,3]]
             if kind=="chart":
                 from components.charts import dataset
                 layer.update(data=dataset([["甲",1],["乙",2]],"fixture"),title="比较",unit="秒",note="测试")
