@@ -119,3 +119,13 @@ __pycache__/
 !/showcase/pulse.gif
 !/showcase/banner.svg
 !/showcase/status.svg
+
+# Only these directory guides are public; do not admit arbitrary local notes.
+!/.agents/README.md
+!/agents/README.md
+!/components/README.md
+!/docs/README.md
+!/scripts/README.md
+!/showcase/README.md
+!/src/README.md
+!/tests/README.md
