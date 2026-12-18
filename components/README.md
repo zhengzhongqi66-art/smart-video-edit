@@ -2,6 +2,9 @@
 
 | 想查什么 | 从这里开始 |
 | --- | --- |
+| 如何标注完整段、分配多版镜头 | [建库与标注](pool_cli.py) → [按源区间分配](shotpool.py) |
+| 标题如何汇聚、引导线如何绘制 | [动效命令](flow_cli.py) → [轮廓与轨迹](flowfx.py) |
+| 已提供的演奏和谱源怎样对齐 | [时间对齐](music_sync.py) → [谱带绘制](scoreflow.py) |
 | 某个镜头如何构图、转场 | [镜头目录](shotlib.py) → [绘制入口](shotpaint.py) |
 | 字体缺字、字重、文字绘制 | [字体校验](typefaces.py) → [画布](canvas.py) |
 | 逐字动画、蒙版与混合效果 | [场景参数](scene.py) → [局部效果](scene_fx.py) → [逐帧合成](scene_paint.py) |
