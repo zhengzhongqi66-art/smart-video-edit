@@ -63,7 +63,7 @@ def preflight(layer):
     face = layer.get("font")
     if not isinstance(face, str) or not face:
         raise ValueError("字体 ID 必须为非空字符串")
-    if layer["kind"] not in ("reveal","type","metric","chapter","end") or "motif" in layer:
+    if layer["kind"] not in ("reveal","type","metric","chapter","end","gather") or "motif" in layer:
         raise ValueError("指定字体仅支持普通文字层，不用于预制图案或媒体")
     absent = missing(face, layer["text"])
     if absent:
