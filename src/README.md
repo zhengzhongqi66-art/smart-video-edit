@@ -5,6 +5,8 @@
 1. **准备素材**：[inventory.py](inventory.py) 清点素材，[planning.py](planning.py) 整理任务与选镜依据。
 2. **合成画面**：[pipeline.py](pipeline.py) 校验时间轴并管理片段缓存，[motion.py](motion.py) 逐帧绘制。
 3. **按秒修改**：[editclock.py](editclock.py) 对应成片时间和源素材位置，[revision.py](revision.py) 从指定父版生成修订。
-4. **核对成片**：[delivery.py](delivery.py) 检查交付文件，[receipt.py](receipt.py) 汇总版本和用量信息。
+4. **核对成片**：[smoothness.py](smoothness.py) 检查变速、停顿和异常切镜，[delivery.py](delivery.py) 检查交付文件，[receipt.py](receipt.py) 汇总版本和用量信息。
+
+多版混剪由 [pool](../components/pool_cli.py) 分配源区间，标题、路径和演奏包装由 [flow](../components/flow_cli.py) 建档。两者都复用同一渲染入口。检查卡顿时看指定版本的 `smoothness.json`，不要把静止画面自动判为坏帧。
 
 查某次试剪时，先确认项目 ID 和用户实际看到的版本号。文件位置见[数据说明](../docs/DATA.md)。

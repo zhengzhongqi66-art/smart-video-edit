@@ -16,7 +16,7 @@ from pipeline import ROOT, digest, ident, key, need, read, save
 
 HOME = ROOT / ".local" / "skill" / "changes"
 SCHEMA = "change/v1"
-TEXT = {"reveal", "type", "metric", "chapter", "end"}
+TEXT = {"reveal", "type", "metric", "chapter", "end", "gather"}
 
 
 def _file(token, name):
@@ -41,7 +41,7 @@ def _targets(project, hit, kind, query, name):
         if (not layer.get("name") or not layer.get("enabled", True) or layer.get("intensity", 1) == 0
                 or not editclock.overlaps(hit["segment_frames"], layer.get("at", [0, seg["frames"]]))):
             continue
-        if (layer["kind"] in TEXT or kind == "moves" and layer["kind"] == "focus" or
+        if (layer["kind"] in TEXT or kind == "moves" and layer["kind"] in {"focus","scoreflow","trail"} or
                 kind == "edits" and layer["kind"] == "shot" and layer.get("text")):
             layers.append(dict(name=layer["name"], text=layer.get("text"), kind=layer["kind"]))
     if query:

@@ -45,7 +45,15 @@ def main():
     plugins={"skill":"项目技能：自检、仅规划、续跑、按版本定位","decide":"仅补充批次里不确定的镜头选择","library":"检索与复用风格、动效和方案","batch":"按目录自动生产并隔离缺口","pitch":"先策划观众任务与实录证据，缺项时停在策划","continuity":"检查音频断档或接入确认过的独立连续音源","relink":"按版本摘要重连搬迁后的源文件","compare":"与指定参考实测差异","redact":"逐帧核验遮挡的中间素材，不作教程交付","match":"自动匹配对标片与源素材，生成独立复剪计划","explain":"参数化动效讲解",
              "studio":"从新素材目录清点、规划、试剪","storyboard":"证据与分镜编译","trial":"M3 可选对照实验",
              "ledger":"项目消耗统计","review":"人工反馈与差异片","delivery":"校验与交付"}
+    plugins["flow"]="通用聚字、音谱对齐与演奏模板"
+    plugins["pool"]="本地镜头库、区间反馈、跨版本去重与建档"
+    if len(sys.argv)>1 and sys.argv[1]=="pool":
+        from components.pool_cli import cli
+        return cli(sys.argv[2:])
     plugins["fonts"]="本机字体、缺字检查和字样对照"
+    if len(sys.argv)>1 and sys.argv[1]=="flow":
+        from components.flow_cli import cli
+        return cli(sys.argv[2:])
     if len(sys.argv)>1 and sys.argv[1]=="fonts":
         from components.typefaces import cli
         return cli(sys.argv[2:])

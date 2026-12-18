@@ -15,6 +15,7 @@ import time
 import uuid
 
 import motion
+import smoothness
 from components.bridge import map_to_program
 from meter import event
 
@@ -134,6 +135,9 @@ def validate(seg,canvas,assets):
         x,y,p,q=L.get("box",[0,0,w,h])
         need(all(type(k)==int for k in [x,y,p,q]) and 0<=x<x+p<=w and 0<=y<y+q<=h,"图层框越界")
         need(kind=="shot" or (kind in ("media","seam"))==("src" in L),"只有媒体、双轨与双源镜头使用 src")
+        if kind in ("gather","scoreflow","trail","printtone"):
+            from components.flowfx import validate as check_flow
+            check_flow(L,b-a)
         if kind=="lightfield":
             from components.lightfield import validate_tracks
             validate_tracks(L,b-a)
@@ -211,9 +215,12 @@ def plan(folder,project,clean=False,only=None,*,snapshot_locks=None):
         need(shutil.which(cmd),f"缺本机组件：{cmd}，未自动下载")
     need(FONT.is_file(),"缺少本机 Noto Sans SC")
     assets=get_assets(folder,project,snapshot_locks=snapshot_locks)
+    if "shot_pool" in project and snapshot_locks is None:
+        from components.pool_cli import guard
+        guard(project,assets)
     check_locks(folder,project,assets)
     ffversion=sp.check_output(["ffmpeg","-version"]).splitlines()[0].decode()
-    libraries=[ROOT/"src"/"motion.py",ROOT/"src"/"pipeline.py",ROOT/"components/bridge.py",ROOT/"components/canvas.py",FONT]
+    libraries=[ROOT/"src"/"motion.py",ROOT/"src"/"pipeline.py",ROOT/"src"/"smoothness.py",ROOT/"components/bridge.py",ROOT/"components/canvas.py",FONT]
     if not basic:libraries.append(ROOT/"components/numeric.cjs")
     engine=key([digest(p) for p in libraries]+[motion.np.__version__,motion.Image.__version__,
          motion.c.cv.__version__,ffversion,basic])
@@ -225,6 +232,17 @@ def plan(folder,project,clean=False,only=None,*,snapshot_locks=None):
         s=copy.deepcopy(original)
         id=ident(s["id"])
         need(id not in ids,"段 ID 重复");ids.add(id)
+        chosen=None
+        if "takes" in s and (only is None or only==id):
+            need(project["type"]=="commerce" and not any(project.get(k) for k in
+                 ("parent","story_plan","conform","audio","audio_design")) and
+                 not any(k in s for k in ("protect","sound","layer_policy","locks","markers","clean_layers","scene"))
+                 and s["layers"] and s["layers"][0]["kind"]=="media"
+                 and set(s["layers"][0]) <= {"kind","src","start","speed","fit","box","action"}
+                 and type(s["frames"]) is int and s["frames"]>0,
+                 id+" 仅未锁定、无声的新电商底片可用候选镜头")
+            chosen=smoothness.choose_take(s,assets,fps)
+            s["layers"][0]=chosen
         if "layers" in s:
             original_layers=s["layers"]
             for mark in s.get("markers",[]):
@@ -235,6 +253,14 @@ def plan(folder,project,clean=False,only=None,*,snapshot_locks=None):
         need(not (basic and "scene" in s),"场景动画需要完整预览，不能用基础模式改变轨迹")
         layout(s,canvas,False)
         validate(s,canvas,assets)
+        for layer in s["layers"]:
+            if layer["kind"]=="scoreflow":
+                master=project.get("audio")
+                need(master and master.get("src") in assets,"跟奏需要已绑定整轨")
+                a,b=layer.get("at",[0,s["frames"]])
+                signature=key([assets[master["src"]]["sha256"],
+                               float(master.get("start",0))+(cursor+a)/fps,b-a,fps,layer["events"]])
+                need(layer.get("binding")==signature,"跟奏素材、时间或事件变化，请重新绑定同步表")
         if "inputs" in s.get("scene",{}):
             from components.drivers import signature
             need(signature(s,canvas,assets,project.get("audio"),cursor)==s["scene"]["inputs"]["signature"],
@@ -269,14 +295,19 @@ def plan(folder,project,clean=False,only=None,*,snapshot_locks=None):
             if any("motif" in l for l in s["layers"]):
                 from components.arrangement import compiler
                 deps["$motif"]=compiler()
+            if any(l["kind"] in ("gather","scoreflow","trail","printtone") for l in s["layers"]):
+                deps["$flow"]=digest(ROOT/"components/flowfx.py")
+            if any(l["kind"]=="scoreflow" for l in s["layers"]):
+                deps["$score"]=digest(ROOT/"components/scoreflow.py")
             if any(l["kind"]=="lightfield" for l in s["layers"]):
                 deps["$lightfield"]=digest(ROOT/"components/lightfield.py")
             if any(l["kind"]=="shot" for l in s["layers"]):
                 from components.shotlib import renderer_key
                 deps["$shot"]=renderer_key(s["layers"][-1]["shot"])
-            code=key(["v",engine,canvas,project["accent"],s.get("bg"),s["frames"],s["layers"],deps])
+            checks=[] if project.get("conform") else smoothness.guard(s,assets,fps,project["type"]=="commerce")
+            code=key(["v",engine,canvas,project["accent"],s.get("bg"),s["frames"],s["layers"],deps,checks])
             entry=cache_entry(folder,code,"mp4")
-            rows.append(dict(seg=s,offset=cursor,**entry))
+            rows.append(dict(seg=s,offset=cursor,motion_checks=checks,chosen=chosen,**entry))
         cursor+=s["frames"]
     need(rows,"找不到指定段")
     frames=sum(row["seg"]["frames"] for row in rows)
@@ -291,7 +322,7 @@ def plan(folder,project,clean=False,only=None,*,snapshot_locks=None):
         audio=prepare(folder,rows,assets,fps,ffversion)
     return rows,audio,assets,frames
 
-def encode(dest,canvas,seg,assets,accent):
+def encode(dest,canvas,seg,assets,accent,interpolate=()):
     w,h,fps=canvas
     cmd=motion.FF+["-f","rawvideo","-pix_fmt","rgb24","-s",f"{w}x{h}","-r",str(fps),"-i","pipe:0",
         "-an","-c:v","libx264","-pix_fmt","yuv420p","-preset","veryfast","-threads","5","-crf","16",
@@ -299,7 +330,7 @@ def encode(dest,canvas,seg,assets,accent):
         "-color_primaries","bt709","-vf","scale=out_color_matrix=bt709",str(dest)]
     with sp.Popen(cmd,stdin=sp.PIPE,bufsize=8<<20) as proc:
         try:
-            with closing(motion.compose(canvas,seg,assets,accent)) as sequence:
+            with closing(motion.compose(canvas,seg,assets,accent,interpolate=interpolate)) as sequence:
                 for image in sequence:proc.stdin.write(image.tobytes())
             proc.stdin.close()
             need(proc.wait()==0,"编码失败")
@@ -336,7 +367,13 @@ def render(folder,project,clean=False,only=None):
     if audio and "spec" in audio and not audio["hit"]:estimate+=audio["spec"]["samples"]*40
     need(shutil.disk_usage(folder).free>estimate,f"磁盘可用空间不足，预计至少需要 {estimate} 字节")
     target.mkdir(parents=True)
-    save(target/"project.json",project)
+    snapshot=copy.deepcopy(project)
+    selected={r["seg"]["id"]:r["chosen"] for r in rows if r["chosen"]}
+    for part in snapshot["segments"]:
+        if part["id"] in selected:
+            part["layers"][0]=selected[part["id"]]
+            del part["takes"]
+    save(target/"project.json",snapshot)
     save(target/"sources.lock.json",read(folder/"sources.lock.json"))
     from editclock import write_timeline
     sidecars=write_timeline(target,rows,canvas,assets)
@@ -347,7 +384,8 @@ def render(folder,project,clean=False,only=None):
         when=time.monotonic()
         token=motion._BASIC.set(project.get("motion_mode")=="basic")
         try:
-            if not hit:cache_write(row,lambda tmp:encode(tmp,canvas,s,assets,project["accent"]))
+            flow={item["layer"] for item in row["motion_checks"] if item["method"]=="mci"}
+            if not hit:cache_write(row,lambda tmp:encode(tmp,canvas,s,assets,project["accent"],flow))
         finally:motion._BASIC.reset(token)
         event("video",segment=s["id"],frames=count,elapsed_s=time.monotonic()-when,reused=hit,
               source=row["key"],encoded_frames=0 if hit else count,rendered_frames=0 if hit else count)
@@ -378,12 +416,16 @@ def render(folder,project,clean=False,only=None):
     when=time.monotonic()
     streams=check(dest,canvas,n,bool(audio))
     sp.run(motion.FF+["-xerror","-i",str(dest),"-f","null","-"],check=True)
+    audit=smoothness.verify(dest,rows,fps,n)
+    save(target/"smoothness.json",audit)
+    quality=dict(frames=n,interpolated_layers=sum(s["method"]=="mci" for s in audit["shots"]),
+                 findings=len(audit["events"]),first=audit["events"][:10])
     event("verify",elapsed_s=time.monotonic()-when)
     sha=digest(dest)
     dest.rename(target/"movie.mp4")
     save(target/"result.json",dict(version=version,variant="clean" if clean else "design",only=only,
          parent=project.get("parent"),run_id=os.environ.get("M0_METER_RUN"),frames=n,canvas=canvas,
-         segments=summary,sha256=sha,audio_cache=audio["key"] if audio else None,
+         segments=summary,sha256=sha,smoothness=quality,audio_cache=audio["key"] if audio else None,
          master_encoder=audio.get("encoder") if audio else None,
          audio_reused=audio["hit"] if audio else None,streams=streams,global_offset=rows[0]["offset"],
          stems=audio.get("stems") if audio else None,sidecars=sidecars,audio_warnings=warnings,

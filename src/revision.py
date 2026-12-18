@@ -199,7 +199,7 @@ def _draft(folder,parent,edits,moves,deltas):
         changes.append(dict(segment=s["id"],layer=name,track="text"))
     for name,value in _pairs(moves):
         s,l=layer(name)
-        need(l["kind"] in {"reveal","type","chapter","metric","end","focus"} and "box" in l,
+        need(l["kind"] in {"reveal","type","chapter","metric","end","focus","gather","trail","scoreflow"} and "box" in l,
              "仅移动明确命名的包装层，不移动素材")
         need(re.fullmatch(r"[+-]?\d{1,5},[+-]?\d{1,5}",value),"位移应为 dx,dy 整像素")
         dx,dy=map(int,value.split(","))

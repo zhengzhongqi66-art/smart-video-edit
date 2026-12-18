@@ -52,6 +52,8 @@ def describe(folder,version,at=None):
     from ledger import preview_usage
     out={k:r.get(k) for k in ("version","parent","variant","only","frames","canvas","audio_reused","run_id")}
     out["movie"]=movie.as_posix()
+    if "smoothness" in r:
+        out["smoothness"]=dict(r["smoothness"],report=(base/"smoothness.json").as_posix())
     out["duration_s"]=round(r["frames"]/r["canvas"][2],4)
     out["redrawn"]=[s["id"] for s in r["segments"] if not s["reused"]]
     out["reused"]=[s["id"] for s in r["segments"] if s["reused"]]

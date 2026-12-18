@@ -11,6 +11,10 @@ from components import canvas as c
 from components.bridge import CURVES, easing, map_to_source, crop_boxes
 
 KINDS = {
+    "gather": "轮廓聚字 · 通用标题",
+    "trail": "浅 S 引导线 · 通用路径揭示",
+    "printtone": "暖调与暗角 · 可选底片调色",
+    "scoreflow": "跟奏谱带 · 旋律事件驱动",
     "lightfield": "场内光效 · 关键帧光源、电弧、流光与折射波",
     "shot": "参数镜头 · 文字、运镜、转场、光效、交互与数据",
     "panel": "情境演示 · 对话、文件、录屏证据底板和章节进度",
@@ -36,11 +40,17 @@ def ease(t,curve="smooth"):
 def tint(col, pct):
     return tuple(round(v*pct) for v in Image.new("RGB",(1,1),col).getpixel((0,0)))
 
-def frames(path, start, rate, count, dims):
+def frames(path, start, rate, count, dims, *, interpolate=False):
     """Read only local frames. FFmpeg uses timestamps, including for VFR."""
     w,h=dims
+    filters=f"setpts=PTS-STARTPTS,fps={rate:.10f}:round=near"
+    if interpolate:
+        # Restrict temporal neighbours before MCI. Flush its lookahead with the
+        # last in-range frame, never with frames from the following shot.
+        filters=(f"trim=duration={count/rate:.10f},setpts=PTS-STARTPTS,tpad=stop=2:stop_mode=clone,"
+                 f"minterpolate=fps={rate:.10f}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=fdiff")
     cmd=FF+["-threads","3","-ss",str(start),"-protocol_whitelist","file,pipe","-i",str(path),
-        "-map","0:v:0","-an","-sn","-filter_threads","2","-vf",f"setpts=PTS-STARTPTS,fps={rate:.10f}:round=near",
+        "-map","0:v:0","-an","-sn","-filter_threads","2","-vf",filters,
         "-frames:v",str(count),"-pix_fmt","rgb24","-f","rawvideo","pipe:1"]
     with sp.Popen(cmd,stdout=sp.PIPE,bufsize=8<<20) as p:
         try:
@@ -53,7 +63,7 @@ def frames(path, start, rate, count, dims):
         finally:
             if p.poll() is None:p.kill()
 
-def source(layer, assets, fps, n, stack):
+def source(layer, assets, fps, n, stack, *, interpolate=False):
     asset=assets[layer["src"]]
     path=asset["path"]
     start=layer.get("start",0)
@@ -70,7 +80,7 @@ def source(layer, assets, fps, n, stack):
         stream=stack.enter_context(closing(frames(path,start,fps,table[-1]+1,asset["dims"])))
         movie=remapped(stream,table)
     else:
-        movie=stack.enter_context(closing(frames(path,start,fps/speed,n,asset["dims"])))
+        movie=stack.enter_context(closing(frames(path,start,fps/speed,n,asset["dims"],interpolate=interpolate)))
     # Agentcut keys are on the source clock; a trimmed clip never inherits a prior ROI.
     boxes=None
     if "path" in layer:
@@ -294,6 +304,9 @@ def paint(im,L,i,n,A,read):
     elif kind=="shot":
         from components.shotpaint import paint_shot
         paint_shot(im,L,i,n,A,read)
+    elif kind in ("gather","scoreflow","trail","printtone"):
+        from components.flowfx import composite
+        composite(im,L,i,n,u*(1-v))
     elif kind=="lightfield":
         from components.lightfield import composite
         composite(im,L,i,n,A,u*(1-v))
@@ -384,16 +397,16 @@ def _plain(frame, entry, i, accent):
     if before is not None:frame.paste(Image.blend(before,frame,opacity))
 
 
-def compose(canvas,seg,assets,accent):
+def compose(canvas,seg,assets,accent, *, interpolate=()):
     w,h,fps=canvas
     n=seg["frames"]
     back=atmosphere(w,h,seg.get("bg","#0d1011"),accent)
     with ExitStack() as stack:
         layers=[]
-        for L in seg["layers"]:
+        for index,L in enumerate(seg["layers"]):
             if L["kind"]=="particles":L=dict(L,_fps=fps)
             a,b=L.get("at",[0,n])
-            read=source(L,assets,fps,b-a,stack) if "src" in L else None
+            read=source(L,assets,fps,b-a,stack,interpolate=index in interpolate) if "src" in L else None
             layers.append((a,b,L,read))
         renderer=None
         if "scene" in seg:
