@@ -6,6 +6,15 @@
 
 [看作品](#作品与案例)　·　[选镜头](docs/GALLERY.md)　·　[跑第一条样片](#第一条试剪)　·　**[项目路由](docs/ROUTES.md)**　·　**[数据说明](docs/DATA.md)**　·　[下载当前源码](https://github.com/zhengzhongqi66-art/smart-video-edit/archive/refs/heads/main.zip)
 
+## 先选使用方式
+
+| 你现在的情况 | 下一步 |
+| --- | --- |
+| 只想看看能剪成什么样 | [看四条作品](#作品与案例) · [翻镜头图鉴](docs/GALLERY.md) |
+| 想在任何项目里调用 | [安装全局技能](#全局安装) |
+| 已下载完整仓库 | [绑定本机副本](docs/SUPPORT.md#跨项目调用)，保留原有工程 |
+| 想直接做第一条视频 | [跑一条试剪](#第一条试剪) · [按问题找文档](docs/README.md) |
+
 ## 全局安装
 
 **新用户**：把下面这句话发给 Codex（Windows x64）。要装的是仓库根目录，不是隐藏的技能子目录。
