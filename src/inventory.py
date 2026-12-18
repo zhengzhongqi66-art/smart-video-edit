@@ -135,11 +135,16 @@ def _volume(data, start, record):
                                          peak_dbfs=round(20 * math.log10(max(float(np.abs(x).max()), 1e-6)), 2)))
 
 
-def _sample(ff, path, record, video):
+def _sample(ff, path, record, video, full=False):
     duration = record["duration" if video else "audio"]
     ranges = record["decode_ranges" if video else "audio_decode_ranges"]
     rate = SAMPLE_FPS if video else AUDIO_RATE
-    for start, length in _windows(duration):
+    windows=_windows(duration)
+    if full and video and duration>24:
+        # One sample of overlap catches a transition exactly on a chunk boundary.
+        windows=[(max(0,t-1/rate),min(duration,t+24)-max(0,t-1/rate))
+                 for t in range(0,math.ceil(duration),24)]
+    for start, length in windows:
         try:
             data = _decode(ff, path, start, length, video)
             (_motion if video else _volume)(data, start, record)
@@ -162,7 +167,7 @@ def _seconds(value, default=None):
         return default
 
 
-def _av(path, item, tools):
+def _av(path, item, tools, full=False):
     info = _probe(tools["ffprobe"], path)
     audio = info["audio_tracks"]
     if "width" in info:
@@ -185,7 +190,7 @@ def _av(path, item, tools):
     if not item["duration"]:
         raise ValueError("duration unavailable")
     if item["kind"] == "video":
-        _sample(tools["ffmpeg"], path, item, True)
+        _sample(tools["ffmpeg"], path, item, True, full)
     if item["audio"]:
         _sample(tools["ffmpeg"], path, item, False)
     elif audio:
@@ -230,9 +235,13 @@ def _identity(info):
     return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns
 
 
-def scan(root: Path):
+def scan(root: Path, *, cached=False, full=False):
     """Only declared source directories. Do not select, authorize or cut clips."""
     root = _root(root)
+    hits=0
+    if cached:
+        from components.shotpool import Measurements
+        memo=Measurements(root,full)
     ignored, groups, assets = Counter(), {}, {}
     for path, before in _walk(root, ignored):
         try:
@@ -264,24 +273,32 @@ def scan(root: Path):
                 if not tool or Path(tool).resolve().is_relative_to(root):
                     raise RuntimeError(f"需要素材目录以外的本机 {exe}，不自动下载")
                 tools[exe] = tool
-        try:
-            if kind == "image":
-                _image(path, item)
-            elif kind == "srt":
-                _srt(path, item)
-            else:
-                _av(path, item, tools)
-        except PROBE_ERRORS:
-            item["issues"].append({"reason": "metadata_or_decode_failed"})
+        token=memo.token(digest,kind,tools) if cached else None
+        reused=cached and memo.restore(token,item)
+        if reused:
+            hits+=1
+        else:
+            try:
+                if kind == "image":
+                    _image(path, item)
+                elif kind == "srt":
+                    _srt(path, item)
+                else:
+                    _av(path, item, tools, full)
+            except PROBE_ERRORS:
+                item["issues"].append({"reason": "metadata_or_decode_failed"})
         for p, original in files:
             if _identity(original) != _identity(p.lstat()):
                 raise ValueError("文件在扫描时变化，请重新扫描")
+        if cached and not reused and not item["issues"]:
+            memo.store(token,item)
         assets[mid] = item
     return dict(schema="source-inventory/v1", assets=assets,
                 counts=dict(Counter(a["kind"] for a in assets.values())), ignored=dict(ignored),
                 duplicate_files=sum(len(a["aliases"]) for a in assets.values()),
                 measurement=dict(visual_fps=SAMPLE_FPS, audio_step_s=.1, audio_track="first",
-                                 windows="<=24s whole; longer: 6s head/middle/tail",
+                                 windows="video full sampled; audio sparse" if full else "<=24s whole; longer: 6s head/middle/tail",
+                                 cache_hits=hits,measured=len(assets)-hits,
                                  ranges="sampled windows only; not full-frame validation",
                                  meaning="technical candidates only; no speech, semantic or editorial judgment",
                                  automatic_deletions=False))

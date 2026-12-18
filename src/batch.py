@@ -288,7 +288,7 @@ def _one(job,kind,title,args,expected=None,*,only=None,clean=False,inspect=False
         need(all(f.parent.name in known for f in (folder/"versions").glob("*/result.json")),
              "存在尚未登记的完成版，停止重复渲染")
     inventory_file=state/"inventory.json"
-    index=read(inventory_file) if inventory_file.is_file() else inventory.scan(source)
+    index=read(inventory_file) if inventory_file.is_file() else inventory.scan(source,cached=True)
     if not inventory_file.is_file():save(inventory_file,index)
     need(index.get("schema")=="source-inventory/v1","索引异常")
     actual={name:a["sha256"] for a in index["assets"].values() for name in (a["path"],*a["aliases"])}
