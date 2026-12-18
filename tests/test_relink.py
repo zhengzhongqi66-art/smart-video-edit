@@ -194,7 +194,7 @@ class RelinkTests(unittest.TestCase):
 
     @unittest.skipUnless(os.name == "nt", "Windows command entry")
     def test_distributed_command_default_is_read_only_then_render(self):
-        runtime = ("director.cmd", "src/director.py", "src/pipeline.py", "src/relink.py", "src/revision.py",
+        runtime = ("director.cmd", "src/director.py", "src/pipeline.py", "src/smoothness.py", "src/relink.py", "src/revision.py",
                    "src/delivery.py", "src/inventory.py", "src/references.py", "src/motion.py", "src/meter.py",
                    "src/syncmix.py", "src/soundtrack.py", "src/editclock.py", "src/receipt.py", "src/ledger.py", "components/__init__.py",
                    "components/bridge.py", "components/numeric.cjs", "components/canvas.py")

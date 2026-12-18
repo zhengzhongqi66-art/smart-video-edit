@@ -139,7 +139,7 @@ class ExplainerTest(unittest.TestCase):
 
     def _render(self, canvas, sound):
         # Isolate all project writes AND the child render process in a disposable runtime.
-        for name in ("src/explainer.py","src/director.py","src/pipeline.py","src/motion.py","src/receipt.py","src/meter.py","src/ledger.py",
+        for name in ("src/explainer.py","src/director.py","src/pipeline.py", "src/smoothness.py","src/motion.py","src/receipt.py","src/meter.py","src/ledger.py",
                      "src/editclock.py","src/soundtrack.py","src/syncmix.py","components/bridge.py",
                      "components/canvas.py","components/numeric.cjs","templates/创作单.md"):
             dest = self.home/name

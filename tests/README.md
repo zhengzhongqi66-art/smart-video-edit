@@ -4,6 +4,9 @@
 
 | 改动 | 建议先跑 |
 | --- | --- |
+| 跨版本镜头分配与禁用区间 | `tests.test_shotpool` |
+| 聚字、路径、谱带与同步表 | `tests.test_flow` |
+| 原速优先、运动补帧与切点保护 | `tests.test_smoothness` |
 | 技能安装、跨目录调用 | `tests.test_global_skill`、`tests.test_skill` |
 | 字体、缺字和长文案 | `tests.test_typefaces`、`tests.test_long_copy` |
 | 关键帧与素材驱动 | `tests.test_scene` 至 `tests.test_scene4` |

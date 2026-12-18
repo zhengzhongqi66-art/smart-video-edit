@@ -22,7 +22,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PID = "syntheticA08"
-FILES = ("src/director.py", "src/pipeline.py", "src/motion.py", "src/meter.py", "src/ledger.py",
+FILES = ("src/director.py", "src/pipeline.py", "src/smoothness.py", "src/motion.py", "src/meter.py", "src/ledger.py",
          "src/editclock.py", "src/review.py", "src/delivery.py", "src/receipt.py", "src/syncmix.py", "src/soundtrack.py",
          "components/bridge.py", "components/numeric.cjs", "components/canvas.py", "tests/test_resilience.py")
 
