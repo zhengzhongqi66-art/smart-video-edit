@@ -46,6 +46,7 @@ def main():
              "studio":"从新素材目录清点、规划、试剪","storyboard":"证据与分镜编译","trial":"M3 可选对照实验",
              "ledger":"项目消耗统计","review":"人工反馈与差异片","delivery":"校验与交付"}
     plugins["flow"]="通用聚字、音谱对齐与演奏模板"
+    plugins["unified"]="素材指纹与音频、跨版 --compare、剪映 --draft 与只读 --audit"
     plugins["pool"]="本地镜头库、区间反馈、跨版本去重与建档"
     if len(sys.argv)>1 and sys.argv[1]=="pool":
         from components.pool_cli import cli
@@ -67,7 +68,7 @@ def main():
     c.add_argument("type",choices=TYPES);c.add_argument("id")
     for cmd,desc in {"bind":"核对并绑定素材","plan":"检查时间轴与预计复用","render":"本机试剪并记录消耗",
                      "_run":"内部渲染进程","revise":"从历史版本生成新工作稿"}.items():
-        c=cmds.add_parser(cmd,help=desc)
+        c=cmds.add_parser(cmd,help=desc,allow_abbrev=cmd not in ("render","_run"))
         c.add_argument("id")
         if cmd in ("plan","render","_run"):
             c.add_argument("--clean",action="store_true");c.add_argument("--only",metavar="段ID")
@@ -75,6 +76,8 @@ def main():
             c.add_argument("--basic",action="store_true",help="显式预览降级：线性缓动与固定框，不依赖 Node")
         if cmd in ("render","_run"):
             c.add_argument("--change",help=argparse.SUPPRESS)
+            c.add_argument("--draft",action="store_true",help="可选：另生成本地剪映草稿包，默认只出 MP4")
+            c.add_argument("--calibrated",action="store_true",help="采用已标定的竖屏字幕布局")
         if cmd=="bind":c.add_argument("--replace",action="store_true")
         if cmd=="revise":
             c.add_argument("parent");c.add_argument("--text",action="append",default=[])
@@ -136,11 +139,22 @@ def main():
               "无音轨" if not audio else "复用音轨" if audio["hit"] else "取原音轨")
         return
     if a.cmd=="render":
+        need(not a.draft or not (a.clean or a.basic or a.only),"剪映双输出要求完整设计版")
+        need(not a.calibrated or a.draft,"标定只适用于草稿")
         from receipt import describe
         info={}
         code=measure(a.id,[sys.executable,"-B","-X","utf8",str(ROOT/"src"/"director.py"),"_run",*sys.argv[2:]],folder,info)
         if code==0:
             done=next((e for e in info.get("events",[]) if e["stage"]=="preview"),None)
+            if a.draft:
+                need(done,"没有取得本轮版本号，未生成草稿")
+                from unified import build
+                try:
+                    draft=build(folder,done["version"],draft=True,calibrated=a.calibrated)
+                except (ValueError,OSError,KeyError,subprocess.CalledProcessError) as error:
+                    print(json.dumps(describe(folder,done["version"]),ensure_ascii=False))
+                    raise ValueError(f"MP4 已保留，附加草稿失败；可按版号单独补出：{error}") from error
+                print(json.dumps(draft,ensure_ascii=False))
             if done:
                 try:print(json.dumps(describe(folder,done["version"]),ensure_ascii=False))
                 except (ValueError,KeyError,OSError):print("成片已保存，消耗或版本摘要待核实",file=sys.stderr)

@@ -8,8 +8,12 @@
 |---|---|---|---|
 | templates/ 与 library/ | 通用片型、风格、动效、配方 | 维护者 | 可公开；不携带客户素材、活动、密钥或已确认授权 |
 | .local/shot-pools/measurements/ | 内容 SHA-256、媒体类别、采样模式、分析实现、工具版本指纹 | inventory | 只存技术结果，不存文件路径、授权、角色和失败测量。丢失可重算 |
+| .local/unified/ | objects 内容记录、libraries 目录快照、matches 同源配乐证据、fx 透明包装、exports/项目/版本/批次 | unified | 本地私有。manifest.json 记录 MP4、来源、音频状态及草稿，mapping.json 关联源镜头与片段。素材库和草稿引用不会授予权限，缓存文件可能被多个工程引用。 |
+| .local/unified/visual/ | 内容指纹、原生帧窗口、抽样版本 → 五点视觉特征 | pool similar | 只作相似线索；同拍组在素材库另行确认。与精确文件指纹不同 |
+| .local/unified/exports/P/V/批次/ | manifest.json、可选 mapping.json、staged/、目标草稿路径和文件摘要 | unified --draft | 原生字幕、原片及音频均可反查。新包核对摘要，旧包只按现存证据。剪映可能改写目标，不用留存包覆盖目标 |
+| V/project.json 中的去重依据 | segments 的 shot_role、shot_family；audio_parts 的 sha、source_start、start、frames、mix | pool build 或建项 | 画面与成片按项目帧，音频来源偏移按 48 kHz 样点。缺失偏移不作零，同拍组不替代来源指纹 |
 | .local/shot-pools/indexes/ | 同库同商品按源摘要绑定角色、完整段和禁用区间，时间为源秒 [入,出) | pool scan / mark | 私人索引；改名后重扫，换内容不继承。重新分配前核对。已建工程仍需本库验证 |
-| .local/shot-pools/patterns/ 与 plans/ | 前者为角色与时长骨架；后者为绑定候选快照的多版分配号 | pool pattern / plan | 结构不携带授权；计划不代表采用、出片或发布 |
+| .local/shot-pools/patterns/ 与 plans/ | 前者为角色与时长骨架；后者为绑定候选快照的多版分配号，联合选优时附 sequence_review | pool pattern / plan | prior 是历史计划，against 是指定成片。selected 为各版候选下标，从零开始。计划不代表授权、出片或发布 |
 | .local/shot-pools/lessons/ | 本库经验卡：范围、方法、证据、边界 | pool lesson / recall | 仅本机只作数据。不得把原文、脚本、用户素材、测试输出或真实路径加入通用发布包 |
 | work/flow-cache/ | 源摘要、范围、算法版本绑定的音频特征；另按谱源、轨道、反复顺序缓存同步 ID | flow align | 本地私有；同步 ID 不含使用许可。项目保存段内事件，改外观不重跑分析 |
 | references/ID/index.json | 参考片索引与分组 | index | 同目录反推与创作.md 辅助分析；不代表获得入片授权 |

@@ -119,6 +119,14 @@ def candidates(pool,role,frames,fps):
                     start=max(a,round(start,9))
                     result[mid,start,frames]=dict(src=mid,sha=sha,start=start,frames=frames,whole=False)
             need(len(result)<=30000,"候选过多，请缩小角色范围")
+    for row in result.values():
+        start = row["start"]
+        end = start + row["frames"]/fps
+        families = {m["family"] for m in pool["marks"][row["sha"]]
+                    if m.get("family") and m["span"][0] <= start+1e-8 and end <= m["span"][1]+1e-8}
+        need(len(families)<=1,"同一源区间的镜头组标注冲突")
+        if families:
+            row["family"] = families.pop()
     return list(result.values())
 
 
@@ -129,13 +137,22 @@ def overlap(a,b,fps):
     return round(max(0,end-max(a["start"],b["start"])),8)
 
 
+def visual_track(rows,fps):
+    from .sequence_guard import Span,Track
+    need(48000%fps==0,"镜头时基不支持")
+    spans=[]
+    for row in rows:
+        start=round(row["start"]*48000)
+        spans.append(Span(row["sha"],start,start+row["frames"]*(48000//fps),
+                          row.get("role","video"),row.get("family",row["sha"]+":"+str(start))))
+    return Track(spans)
+
+
 def metrics(versions,fps):
     def seconds(v):
         return sum(x["frames"] for x in v)/fps
-    ratios=[]
-    for a,b in combinations(versions,2):
-        total=sum(overlap(x,y,fps) for x in a for y in b if x["sha"]==y["sha"])
-        ratios.append(total/min(seconds(a),seconds(b)))
+    tracks=[visual_track(v,fps) for v in versions]
+    ratios=[a.overlap_shorter(b) for a,b in combinations(tracks,2)]
     return dict(pair_count=len(ratios),mean_overlap=round(sum(ratios)/len(ratios),6) if ratios else None,
                 max_overlap=round(max(ratios),6) if ratios else None,
                 unique_windows=len({(x["sha"],x["start"],x["frames"]) for v in versions for x in v}),
@@ -143,7 +160,7 @@ def metrics(versions,fps):
                 seconds=[round(seconds(v),6) for v in versions])
 
 
-def allocate(pool,pattern,count,prior=()):
+def allocate(pool,pattern,count,prior=(),seed=0):
     """Most constrained slots first. Balance accumulated overlap across all cuts."""
     fps=pattern["canvas"][2]
     slots=pattern["slots"]
@@ -177,11 +194,12 @@ def allocate(pool,pattern,count,prior=()):
                 # Rotating ties avoids returning the same sequence on every pass.
                 return (round(shared*fps/x["frames"],6),freq[x["sha"]],
                         sum(y["sha"]==x["sha"] for y in assigned.values()),
-                        key([version,idx,x["sha"],x["start"]]))
+                        key([version+seed*count,idx,x["sha"],x["start"]]))
             for x in sorted(choices[role,frames],key=rank):
                 attempts+=1
                 need(attempts<=100000,"组合搜索达到上限，请缩小范围或补充素材")
-                if any(overlap(x,y,fps)>0 for y in assigned.values()):
+                if any(overlap(x,y,fps)>0 or (x.get("family") and x["family"]==y.get("family"))
+                       for y in assigned.values()):
                     continue
                 assigned[idx]=dict(x,role=role)
                 if place(step+1):

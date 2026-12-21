@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="545" height="26" viewBox="0 0 545 26" role="img" aria-label="v0.2.0 beta, Windows x64, global skill, 8 OFL fonts, 150 shots">
+<svg xmlns="http://www.w3.org/2000/svg" width="545" height="26" viewBox="0 0 545 26" role="img" aria-label="v0.3.0 beta, Windows x64, global skill, 8 OFL fonts, 150 shots">
   <g fill="#1e2a3e">
     <rect width="115" height="26" rx="6"/>
     <rect x="123" width="130" height="26" rx="6"/>
@@ -6,7 +6,7 @@
     <rect x="437" width="108" height="26" rx="6"/>
   </g>
   <g text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="bold" fill="#edf4ff">
-    <text x="57" y="17" fill="#bfff63">v0.2.0 · BETA</text>
+    <text x="57" y="17" fill="#bfff63">v0.3.0 · BETA</text>
     <text x="188" y="17">Windows x64</text>
     <text x="345" y="17" fill="#79f5d6">GLOBAL · 8 OFL FONTS</text>
     <text x="491" y="17">150 SHOTS</text>
