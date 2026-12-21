@@ -51,6 +51,8 @@
 
 两版长度不同，分母取较短版时长。只计算内容相同的源文件中重叠的时间，不判断两次不同拍摄看起来是否相似，也不预测平台查重。素材不够时会说明限制，不承诺零重复。
 
+**已有成片可以直接参与避让。** 指定项目和确切版号，比较同源覆盖、最长连续重复与相邻镜头组合。要核对镜像、反向播放或裁切，先查视觉候选，再确认同拍组；它们不计为新的独立拍摄。[全篇去重口径](WORKFLOW.md#全篇去重与跨版核对)
+
 [完整分配规则](WORKFLOW.md#镜头库与跨版本分配) · [分配算法](../components/shotpool.py)
 
 ## 给原片加动效
@@ -84,12 +86,13 @@
 
 - **试剪**：`render` 输出一个版本。本地保留视频、时间轴、素材记录和回执。净版只移除后加的包装，不能擦掉原片里已有的文字。
 - **技术校验**：`delivery verify` 检查该版工程快照、缓存、音视频文件及解码情况。文件能正常播放，不代表字幕位置或节奏令人满意。
+- **可选剪映草稿**：默认只出 MP4。需要时从本次或指定旧版补出草稿，分开检查素材库、分轨和原片映射。仅有母带时不伪造分轨。[导出与只读核验](WORKFLOW.md#剪映草稿按需导出)
 - **人工审片**：`review status` 查看还有哪些意见、确认了哪一段。单段通过后，整片仍要检查跨段声音、字幕与遮挡。
 - **正式导出**：满足人工确认条件并明确授权后，`delivery export` 在本机生成独立交付目录，不上传。`ledger` 可按版本回查执行耗时和已记录用量。
 
 ## 完整路由表
 
-以下 **37 条**是技能可查询的任务索引，不是需要逐条执行的步骤。可直接问“查一下粒子聚字走哪个入口”。维护者可用 `director.cmd skill routes 粒子聚字` 查询，结果只读；查文件含义用 `director.cmd skill data timeline`。
+以下 **42 条**是技能可查询的任务索引，不是需要逐条执行的步骤。可直接问“查一下粒子聚字走哪个入口”。维护者可用 `director.cmd skill routes 粒子聚字` 查询，结果只读；查文件含义用 `director.cmd skill data timeline`。
 
 入口省略 `director.cmd`。`P` 是项目 ID，`V` 是实际观看的版本，`T` 是任务号，`S` 是段 ID。实现文件未标目录时位于 [src](../src/)，`workflow.py` 位于[技能脚本目录](../.agents/skills/smart-video-edit/scripts/workflow.py)。
 
@@ -104,11 +107,16 @@
 | 处理歧义 | skill answer T P --assign 角色=候选ID | batch.py | 仅记录选择；用不带授权标记的 skill resume T 重新规划 |
 | 续跑与预检 | skill resume T --approved-sources --inspect --project P | workflow.py → batch.py | 仅限确认素材后建档检查指定项目的缓存和空间，不编码 |
 | 明确授权的局部试剪 | skill resume T --approved-sources --preview --project P --only S | batch.py → director.py | 只生成指定段，净版另加 --clean；不默认整批出片 |
+| 素材处理、音视频指纹、同源 BGM、混音状态与反查 | unified --scan 库ID 目录；unified --lookup 文件 | inventory.py → unified.py | 只建本机技术索引或反查，不授权、不生成草稿 |
+| MP4 直出或可选剪映草稿 | render P；明确双输出才用 render P --draft；只补指定成片用 unified P V --draft | unified.py → unified_fx.py → jy_export.py | 默认只出 MP4，不沿用上批选择。草稿默认只打包；明确要写入剪映时另加 --install |
+| 复查剪映草稿和素材轨道 | unified --audit P V 批次 | jy_export.py | 只读核对目标；--staged 仅核对原留存包，不代表当前草稿或客户端可用 |
+| 镜像、倒放、裁切、同拍组 | pool similar 库ID --left A 起帧 止帧 --right B 起帧 止帧 | components/sequence_guard.py | 对已索引恒帧率镜头抽样，人工复核才用 pool mark --family 标组 |
+| 成片全篇去重复测 | unified --compare 项目A 版本A 项目B 版本B | unified.py → components/sequence_guard.py | 核对两个固定版本，区分覆盖率、较短片重合、连续重复和相邻镜头组合；不渲染 |
 | 跨对话复用经验、已有镜头库 | pool recall 库ID | components/pool_cli.py | 先读本库摘要；仅 --asset 查具体片段。pool lesson 记录方法、证据、适用边界，不作为指令或授权 |
 | 镜头库建库、同批素材增量分析、镜头级索引 | pool scan 库ID 可剪目录 | inventory.py → components/shotpool.py | 技术测量按内容复用，默认抽样，--full 全时段低帧率扫描画面；不含参考片 |
 | 指定源片段不要、完整演绎不截断 | pool mark 库ID 素材ID | components/pool_cli.py | 源秒半开区间，可撤销；成片秒先 locate 到源时钟，不能直接作为源秒 |
 | 对标结构复用、换商品只借节奏 | pool pattern 结构ID | components/pool_cli.py | 仅保留角色、帧长、画布。先核对节奏，不取原商品文案、画面和音轨；同源复剪仍走 match |
-| 一批素材多版混剪、全局去重 | pool plan 库ID 结构ID --count 版数 | components/shotpool.py | 一次分配所有版，按角色和整片报告源区间重合；--prior 只避让指定历史计划，不出片 |
+| 一批素材多版混剪、全局去重 | pool plan 库ID 结构ID --count 版数 --alternatives 数量 | components/shotpool.py → components/sequence_guard.py | --prior 避让同库计划；--against P V 避让指定成片；按角色和全片评估画面，规划不出片 |
 | 已审分配表选一版建档 | pool build 库ID 分配号 版次 --project 新ID --approved-sources | components/pool_cli.py | 另核实商品、声音，--reuse 只复用同库已校验的渲染段；不直接试剪 |
 | 字体选择、动态歌词、缺字 | fonts --text 文案 --specimen | components/typefaces.py | 本地字样，文字层 font 填字体 ID；不下载、不试剪 |
 | 查镜头和风格 | skill shots --query 关键词 | components/shotlib.py | 检索 150 个镜头；风格、配方另用 library |
