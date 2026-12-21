@@ -352,6 +352,20 @@ def check(path,canvas,frames,sound):
              abs(float(a["start_time"])-float(v["start_time"]))<1/fps,"音画时长或起点不符")
     return streams
 
+def concat_script(rows,fps):
+    # ffconcat parses durations in integer microseconds. Quantize absolute
+    # boundaries once, not each duration (drift breaks exact CFR checks).
+    lines=["ffconcat version 1.0"]
+    frames=previous=0
+    for row in rows:
+        frames+=row["seg"]["frames"]
+        end=round(Fraction(frames*1_000_000,1)/fps)
+        seconds,micros=divmod(end-previous,1_000_000)
+        lines.extend(("file ../../cache/"+row["file"].name,f"duration {seconds}.{micros:06d}"))
+        previous=end
+    return "\n".join(lines)+"\n"
+
+
 def render(folder,project,clean=False,only=None):
     if project.get("conform") or project["type"]=="commerce" or project.get("audio_design"):
         from soundguard import require
@@ -405,8 +419,7 @@ def render(folder,project,clean=False,only=None):
         event("audio",elapsed_s=time.monotonic()-when,source=audio["key"],reused=audio["hit"])
     when=time.monotonic()
     listing=target/"segments.ffconcat"
-    listing.write_text("ffconcat version 1.0\n"+"".join("file ../../cache/"+row["file"].name+"\n"+
-        f"duration {row['seg']['frames']/fps:.9f}\n" for row in rows),encoding="ascii")
+    listing.write_text(concat_script(rows,fps),encoding="ascii")
     dest=target/"rendering.mp4"
     cmd=motion.FF+["-protocol_whitelist","file,pipe","-f","concat","-safe","0","-i",str(listing)]
     if audio:cmd+=["-i",str(audio["file"])]
