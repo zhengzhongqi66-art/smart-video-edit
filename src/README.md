@@ -10,3 +10,5 @@
 多版混剪由 [pool](../components/pool_cli.py) 分配源区间，标题、路径和演奏包装由 [flow](../components/flow_cli.py) 建档。两者都复用同一渲染入口。检查卡顿时看指定版本的 `smoothness.json`，不要把静止画面自动判为坏帧。
 
 查某次试剪时，先确认项目 ID 和用户实际看到的版本号。文件位置见[数据说明](../docs/DATA.md)。
+
+**可选剪映交付**：[unified.py](unified.py) 登记视频和音频指纹、核对分轨和版本；[unified_fx.py](unified_fx.py) 拆出原生文字和透明包装；[jy_export.py](jy_export.py) 写入新草稿并提供只读复查。普通 MP4 渲染不走草稿导出。跨版去重与组合评分见 [sequence_guard.py](../components/sequence_guard.py)。
