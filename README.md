@@ -1,10 +1,10 @@
 ![Smart Video Edit · 智能剪辑包装](showcase/banner.svg)
 
-![v0.2.0 内测 · Windows x64 · 全局技能 · 8 款字体 · 150 个镜头](showcase/status.svg)
+![v0.3.0 内测 · Windows x64 · 全局技能 · 8 款字体 · 150 个镜头](showcase/status.svg)
 
 **智能剪辑包装是一个在 Codex 对话里使用的本地视频剪辑工具。** 你说清要剪什么、哪些画面和声音不能动，Codex 负责读懂素材、安排镜头，本机执行器负责剪辑、合成和检查。每次试剪都能按版本回到具体镜头，继续改，不用从头描述一遍。
 
-[看作品](#作品与案例)　·　[功能与路由](#功能与路由)　·　[全局安装](#全局安装)　·　[跑第一条样片](#第一条试剪)　·　[查技术文档](#工程导航)　·　[下载 v0.2.0 源码](https://github.com/zhengzhongqi66-art/smart-video-edit/archive/refs/tags/v0.2.0.zip)
+[看作品](#作品与案例)　·　[功能与路由](#功能与路由)　·　[全局安装](#全局安装)　·　[跑第一条样片](#第一条试剪)　·　[查技术文档](#工程导航)　·　[下载 v0.3.0 源码](https://github.com/zhengzhongqi66-art/smart-video-edit/archive/refs/tags/v0.3.0.zip)
 
 ## 功能与路由
 
@@ -21,15 +21,17 @@
 | [查卡顿或只改一处](docs/ROUTES.md#从已交付的版本开始) | 按你看到的版本把秒数换算成帧，查对应源片、图层、切点和补帧区间。 | 先给定位结果；需要修改时另出新旧对照片，原版保留 |
 | [审片与导出](docs/ROUTES.md#从试剪到交付) | 分开检查文件能否正常解码、画面和声音是否满意、是否允许正式导出。 | 技术检查结果、待处理意见、确认后的本地交付目录 |
 
-**想看内部怎么走？** [37 条任务路由](docs/ROUTES.md#完整路由表)列出每个入口做什么、何时停；[25 类工程数据](docs/DATA.md)说明每一步留下什么，下一次怎样找回。两份索引都能直接在对话里查，比如“只查多版混剪会写哪些记录，不要扫描素材”。
+**想看内部怎么走？** [42 条任务路由](docs/ROUTES.md#完整路由表)列出每个入口做什么、何时停；[29 类工程数据](docs/DATA.md)说明每一步留下什么，下一次怎样找回。两份索引都能直接在对话里查，比如“只查多版混剪会写哪些记录，不要扫描素材”。
 
-### v0.2.0 内测版更新
+### v0.3.0 内测版更新
 
-- **选镜**：同一文件再次入库可复用技术测量。上一批的分配记录也能参与避让，便于连续做多期视频。[看重合率怎么算](docs/ROUTES.md#同一批素材剪多版)
-- **包装**：粒子可以沿字形收拢，引导线可以沿路径显现，谱带可以跟随实际演奏。标题、调色、跟谱可单独使用。[看动效选择示例](docs/ROUTES.md#给原片加动效)
-- **画面检查**：优先用原速完整动作，必要时在镜头内补帧。新版本的流畅度报告会标出可疑停顿、闪切和突跳，供人回看。[看检查规则](docs/WORKFLOW.md#十二镜头选择补帧与流畅度回执)
+> “剪十条，和上批成片从开头到结尾一起去重。先看 MP4，我选好两条后再做剪映草稿。”
 
-从 v0.1.0 升级还可使用全局技能、内置字体、镜头图鉴和可复现样片。[升级与回退](docs/SUPPORT.md#版本与升级) · [比较两个版本](https://github.com/zhengzhongqi66-art/smart-video-edit/compare/v0.1.0...v0.2.0)
+- **剪映草稿按需生成**：默认仍只出 MP4。选定版本后，可用原时间线补出草稿，保留源片段、匹配的原生字幕、真实音轨和透明包装，不重剪其他版本。[交付边界](docs/WORKFLOW.md#剪映草稿按需导出)
+- **素材可反查**：用文件内容找回视频、音频和相关导出记录。标明配乐同源线索、残余混音或未确认状态，不把母带按字幕切碎。[素材与声音](docs/WORKFLOW.md#素材身份与声音)
+- **全篇去重**：比较历史成片与本批候选，核对同源时长、连续重复和镜头组合。相似镜头经确认可编为同拍组，不靠镜像或倒放凑新镜头。[去重规则](docs/WORKFLOW.md#全篇去重与跨版核对)
+
+[更新记录](CHANGELOG.md) · [升级与回退](docs/SUPPORT.md#版本与升级) · [与 v0.2.0 比较](https://github.com/zhengzhongqi66-art/smart-video-edit/compare/v0.2.0...v0.3.0)
 
 ## 先选使用方式
 
@@ -132,8 +134,8 @@
 | 执行器与合成 | [director.cmd](director.cmd) → [src](src/) · [components](components/) · [依赖版本](requirements.txt) |
 | 验证与维护 | [测试](tests/) · [检查与图鉴脚本](scripts/) · [复现实例](examples/README.md) · [协作约定](AGENTS.md) |
 
-**v0.2.0 内测范围**　横竖 1080p，24 / 25 / 30 fps。输出视频和本地工程，不导出剪映原生草稿。默认人工审片。执行器不自带本地模型，不上传素材到在线渲染服务。
+**v0.3.0 内测范围**　横竖 1080p，24 / 25 / 30 fps。默认输出 MP4 和本地工程，可选导出剪映草稿。默认人工审片。执行器不自带本地模型，不上传素材到在线渲染服务。
 
-**后续验证**　用更多不同来源的教学录屏和电商参考片，检查读屏时间、连续音轨和局部复剪。剪映版本兼容另行验证，不计入本版能力。
+**后续验证**　用更多不同来源的教学录屏和电商参考片，检查读屏时间、连续音轨和局部复剪。草稿结构校验不代表所有剪映客户端均可打开，跨版本兼容和回导仍需单独验收。
 
-[固定版本 v0.2.0](https://github.com/zhengzhongqi66-art/smart-video-edit/tree/v0.2.0) · [开发分支 main](https://github.com/zhengzhongqi66-art/smart-video-edit/tree/main) · [v0.1.0 首发包](https://github.com/zhengzhongqi66-art/smart-video-edit/releases/tag/v0.1.0)。第三方许可只适用于对应代码，展示作品与素材不随代码另行授权。
+[固定版本 v0.3.0](https://github.com/zhengzhongqi66-art/smart-video-edit/tree/v0.3.0) · [开发分支 main](https://github.com/zhengzhongqi66-art/smart-video-edit/tree/main) · [v0.1.0 首发包](https://github.com/zhengzhongqi66-art/smart-video-edit/releases/tag/v0.1.0)。第三方许可只适用于对应代码，展示作品与素材不随代码另行授权。
