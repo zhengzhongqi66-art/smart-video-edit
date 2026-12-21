@@ -76,6 +76,7 @@ __pycache__/
 
 # Public beta files only; no wildcard media exceptions.
 !/VERSION
+!/CHANGELOG.md
 !/AGENTS.md
 !/scripts/
 /scripts/*
