@@ -20,6 +20,31 @@ def fixture():
 
 
 class Pool(unittest.TestCase):
+    def test_same_take_family_across_two_files(self):
+        a=fixture()
+        a["assets"]["two"]=dict(a["assets"]["one"],sha256="b")
+        for sha in ("a","b"):
+            a["marks"][sha]=[dict(role="food",span=[0,1],whole=False,family="take")]
+        spec=dict(canvas=[1920,1080,24],slots=[["food",24]]*2)
+        with self.assertRaises(ValueError):
+            pool.allocate(a,spec,1)
+        a["marks"]["b"][0]["family"]="other"
+        rows=pool.allocate(a,spec,1)[0]
+        self.assertEqual({r["family"] for r in rows},{"take","other"})
+
+    def test_alternatives_avoid_pinned_render(self):
+        with tempfile.TemporaryDirectory() as root,patch.object(pool,"ROOT",Path(root).resolve()):
+            cli.put("indexes","demo",fixture())
+            cli.put("patterns","one",dict(canvas=[1920,1080,24],slots=[["food",24]]))
+            old=pool.visual_track([dict(sha="a",start=0,frames=24*10)],24)
+            args=["plan","demo","one","--count","2","--against","p","v","--alternatives","4"]
+            with patch("unified.edit_tracks",return_value={"video":old}),contextlib.redirect_stdout(io.StringIO()) as f:
+                cli.cli(args)
+            data=json.loads(f.getvalue())
+            self.assertEqual(data["sequence_review"]["max_history_overlap"],0)
+            self.assertEqual(data["metrics"]["max_overlap"],0)
+            self.assertEqual(cli.load("plans",data["ticket"])["sequence_review"],data["sequence_review"])
+
     def test_ranges_and_bans(self):
         a=fixture()
         item=a["assets"]["one"]
@@ -84,9 +109,9 @@ class Pool(unittest.TestCase):
 
     def test_measured_once(self):
         with tempfile.TemporaryDirectory() as root:
-            folder=Path(root)/"media"
+            folder=Path(root).resolve()/"media"
             folder.mkdir()
-            with patch.object(pool,"private",return_value=Path(root)/"memo"):
+            with patch.object(pool,"private",return_value=Path(root).resolve()/"memo"):
                 Image.new("RGB",(32,32),"red").save(folder/"a.png")
                 data=inventory.scan(folder,cached=True)
                 self.assertEqual(data["measurement"]["measured"],1)
@@ -100,12 +125,12 @@ class Pool(unittest.TestCase):
                 self.assertEqual(new["duplicate_files"],1)
                 self.assertTrue(all(not x["confirmed"] for x in new["assets"].values()))
                 self.assertNotIn("a.png",json.dumps(new))
-                for f in (Path(root)/"memo").glob("*.json"):
+                for f in (Path(root).resolve()/"memo").glob("*.json"):
                     f.write_text("bad")
                 self.assertEqual(inventory.scan(folder,cached=True)["measurement"]["measured"],2)
 
     def test_private_pattern_and_undo(self):
-        with tempfile.TemporaryDirectory() as root,patch.object(pool,"ROOT",Path(root)):
+        with tempfile.TemporaryDirectory() as root,patch.object(pool,"ROOT",Path(root).resolve()):
             def run(*args):
                 out=io.StringIO()
                 with contextlib.redirect_stdout(out):
@@ -135,8 +160,8 @@ class Pool(unittest.TestCase):
 
     def test_full_scan_distinguishes_sparse_and_reuses_on_rename(self):
         import subprocess as sp
-        with tempfile.TemporaryDirectory() as root,patch.object(pool,"private",return_value=Path(root)/"memo"):
-            folder=Path(root)/"media"
+        with tempfile.TemporaryDirectory() as root,patch.object(pool,"private",return_value=Path(root).resolve()/"memo"):
+            folder=Path(root).resolve()/"media"
             folder.mkdir()
             movie=folder/"a.mp4"
             sp.run(["ffmpeg","-v","error","-f","lavfi","-i","color=black:s=80x60:r=5:d=24",
