@@ -7,7 +7,7 @@ import shutil
 import tempfile
 import inventory
 from pipeline import ROOT,bind,cache_entry,digest,ident,key,need,plan,read,save
-from .shotpool import allocate,metrics,private,regular,shots
+from .shotpool import allocate,metrics,private,regular,shots,visual_track
 
 
 def path(group,name):
@@ -92,7 +92,7 @@ def mark(args):
     need(item["kind"]=="video" and item["usable"],"只可标注技术可用的画面")
     items=pool["marks"].setdefault(item["sha256"],[])
     if args.undo:
-        need(not (args.span or args.role or args.ban or args.whole or args.reason),"撤销不能同时加标注")
+        need(not (args.span or args.role or args.ban or args.whole or args.reason or args.family),"撤销不能同时加标注")
         target=[m for m in items if key(m)[:24]==args.undo]
         need(len(target)==1,"未找到唯一标注")
         items.remove(target[0])
@@ -103,6 +103,9 @@ def mark(args):
         lo,hi=args.span
         need(0<=lo<hi<=item["duration"],"标注超出源片")
         m=dict(role="!" if args.ban else ident(args.role),span=args.span,whole=args.whole,reason=args.reason)
+        if args.family:
+            need(not args.ban,"禁用标注不能指定镜头组")
+            m["family"]=args.family
         if m not in items:
             items.append(m)
         token=key(m)[:24]
@@ -142,6 +145,23 @@ def pattern(args):
     return data
 
 
+def similar(args):
+    """Compare two already indexed native-frame windows; never write marks."""
+    from .sequence_guard import observe,visual_match
+    from unified import home
+    pool=load("indexes",args.pool)
+    root=inventory._root(pool["root"])
+    def probe(spec):
+        mid,a,b=spec
+        item=pool["assets"].get(ident(mid))
+        need(item and item["kind"]=="video" and item["usable"],"需指定库内可用视频")
+        source=regular(root/item["path"])
+        need(source.is_relative_to(root) and digest(source)==item["sha256"],"镜头来源变化，请重扫")
+        return observe(source,[(int(a),int(b))],home()/"visual")[0]
+    return dict(candidate=visual_match(probe(args.left),probe(args.right)),marked=False,
+                scope="恒帧率、原生帧区间；未命中不代表不同源，需人工核实")
+
+
 def distribute(args):
     pool=load("indexes",args.pool)
     template=load("patterns",args.pattern)
@@ -151,17 +171,45 @@ def distribute(args):
         need(key(previous)[:32]==ticket and previous["pool"]==args.pool and
              previous["canvas"][2]==template["canvas"][2],"历史分配表必须同库同帧率")
         prior.extend(previous["versions"])
-    versions=allocate(pool,template,args.count,prior)
+    fps=template["canvas"][2]
+    against=list(dict.fromkeys(map(tuple,args.against)))
+    attempts=args.alternatives if args.alternatives is not None else (4 if against else 1)
+    need(1<=attempts<=32 and (attempts==1 or args.count*attempts<=512),"候选数越界")
+    need(1<=args.count<=100,"版本数量越界")
+    historical=[]
+    if against:
+        from unified import edit_tracks
+        from director import project_folder
+        historical=[edit_tracks(project_folder(pid),version)["video"] for pid,version in against]
+    # Score previous renders during allocation too, not just after tie breaking.
+    avoid=prior+[[dict(sha=sha,start=a/48000,frames=(b-a)*fps/48000)
+                  for sha,windows in t.union.items() for a,b in windows] for t in historical]
+    versions=allocate(pool,template,args.count,avoid)
+    review={}
+    if attempts>1 or against:
+        from .sequence_guard import choose
+        history=[(visual_track(v,fps),) for v in prior]
+        history.extend((t,) for t in historical)
+        batches=[versions]+[allocate(pool,template,args.count,avoid,seed=i) for i in range(1,attempts)]
+        options=[[(visual_track(v,fps),) for v in line] for line in zip(*batches)]
+        selected=choose(options,history,48000)
+        versions=[batches[j][i] for i,j in enumerate(selected)]
+        stats=[options[i][j][0].compare(h[0]) for i,j in enumerate(selected) for h in history]
+        review=dict(alternatives=attempts,selected=selected,against=[list(v) for v in against],
+                    prior=list(dict.fromkeys(args.prior)),history_pairs=len(stats),
+                    max_history_overlap=max((s["overlap_shorter"] for s in stats),default=None),
+                    longest_history_s=max((s["longest"]/48000 for s in stats),default=None))
     record=dict(pool=args.pool,snapshot=snapshot(pool),canvas=template["canvas"],
                 pattern=args.pattern,versions=versions)
+    if review:
+        record["sequence_review"]=review
     ticket=key(record)[:32]
     put("plans",ticket,record)
-    fps=template["canvas"][2]
     by_role={r:metrics([[s for s in v if s["role"]==r] for v in versions],fps)
              for r in sorted({s[0] for s in template["slots"]})}
     summary=metrics(versions,fps)
     return dict(ticket=ticket,plan=str(path("plans",ticket)),rendered=False,
-                metrics=summary,by_role=by_role,prior_count=len(prior),
+                metrics=summary,by_role=by_role,prior_count=len(prior),sequence_review=review,
                 duplicate_edits=args.count-summary["distinct_edits"],
                 scope="源时间交集 / 两版较短时长；按角色分列，非平台查重。历史表是计划，不代表已出片")
 
@@ -195,7 +243,10 @@ def project_for(pool,rows,canvas,args):
         whole=row["whole"]
         need(not whole or args.voice,"完整演绎必须保留原声；不能静音或被整轨替换")
         part=dict(id=f"slot{i+1:03d}",label=row["role"],frames=n,protect=whole,
+                  shot_role=row["role"],
                   layers=[dict(kind="media",src=ref,start=start,box=[0,0,*canvas[:2]])])
+        if "family" in row:
+            part["shot_family"]=row["family"]
         if args.voice:
             part["sound"]=[dict(track="voice",src=ref if whole else mid,
                                 start=start if whole else cursor/fps)]
@@ -228,7 +279,9 @@ def guard(project,assets):
     for row,seg in zip(rows,project["segments"]):
         layer=seg["layers"][0]
         mid=row["src"]
-        need(seg["frames"]==row["frames"] and layer.get("src")==mid and
+        need(seg.get("shot_role",row["role"])==row["role"] and
+             seg.get("shot_family")==row.get("family") and
+             seg["frames"]==row["frames"] and layer.get("src")==mid and
              row["sha"]==assets[mid]["sha256"]==pool["assets"][mid]["sha256"] and
              layer.get("start",0)==row["start"] and layer.get("speed",1)==1 and
              not any(k in layer for k in ("still","time_map","at")) and
@@ -307,9 +360,13 @@ def cli(argv):
     p.add_argument("--span",nargs=2,type=float)
     p.add_argument("--role",type=ident)
     p.add_argument("--whole",action="store_true")
+    p.add_argument("--family",type=ident,help="已复核的同拍组，同版不得重复")
     p.add_argument("--ban",action="store_true")
     p.add_argument("--reason",default="")
     p.add_argument("--undo")
+    p=command("similar",similar,"只读比较两个已索引镜头，原生帧左闭右开")
+    for side in ("left","right"):
+        p.add_argument("--"+side,nargs=3,required=True,metavar=("素材ID","起帧","止帧"))
     p=command("pattern",pattern,"仅保存角色顺序、时长与画布")
     p.add_argument("--slot",action="append",default=[])
     p.add_argument("--version",nargs=2)
@@ -320,6 +377,8 @@ def cli(argv):
     p.add_argument("pattern",type=ident)
     p.add_argument("--count",type=int,required=True)
     p.add_argument("--prior",type=ident,action="append",default=[],help="避让指定同库历史分配，可重复")
+    p.add_argument("--alternatives",type=int,help="每版候选数，启用全篇组合选优")
+    p.add_argument("--against",nargs=2,action="append",default=[],help="指定历史项目 ID 和版号，可重复")
     p=command("build",build,"仅为获准的一个版本建立新工程")
     p.add_argument("ticket",type=ident)
     p.add_argument("number",type=int)
