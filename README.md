@@ -1,10 +1,10 @@
 ![Smart Video Edit · 智能剪辑包装](showcase/banner.svg)
 
-![v0.3.0 内测 · Windows x64 · 全局技能 · 8 款字体 · 150 个镜头](showcase/status.svg)
+![v0.4.0 内测 · Windows x64 · 全局技能 · 8 款字体 · 150 个镜头](showcase/status.svg)
 
 **智能剪辑包装是一个在 Codex 对话里使用的本地视频剪辑工具。** 你说清要剪什么、哪些画面和声音不能动，Codex 负责读懂素材、安排镜头，本机执行器负责剪辑、合成和检查。每次试剪都能按版本回到具体镜头，继续改，不用从头描述一遍。
 
-[看作品](#作品与案例)　·　[功能与路由](#功能与路由)　·　[全局安装](#全局安装)　·　[跑第一条样片](#第一条试剪)　·　[查技术文档](#工程导航)　·　[下载 v0.3.0 源码](https://github.com/zhengzhongqi66-art/smart-video-edit/archive/refs/tags/v0.3.0.zip)
+[看作品](#作品与案例)　·　[功能与路由](#功能与路由)　·　[全局安装](#全局安装)　·　[跑第一条样片](#第一条试剪)　·　[查技术文档](#工程导航)　·　[下载 v0.4.0 源码](https://github.com/zhengzhongqi66-art/smart-video-edit/archive/refs/tags/v0.4.0.zip)
 
 ## 功能与路由
 
@@ -23,15 +23,17 @@
 
 **想看内部怎么走？** [43 条任务路由](docs/ROUTES.md#完整路由表)列出每个入口做什么、何时停；[29 类工程数据](docs/DATA.md)说明每一步留下什么，下一次怎样找回。两份索引都能直接在对话里查，比如“只查多版混剪会写哪些记录，不要扫描素材”。
 
-### 开发分支新增：按画面留白排字
+### v0.4.0 内测：按画面选字，按唱句入场
 
 > “标题放在人物右边，别挡脸。歌词换成细一点的直排字，先让我看排版。”
 
 先用实际文案检查字形、字重和占用空间，再对照指定时段的画面选择位置。人物区域需要明确标注；如果背景太杂或阅读时间不够，就保留原画并告诉你原因。试剪后，还能按秒查那一帧用了什么字体和字重。
 
-[选字与直排示例](docs/LIBRARY.md#项目字体库) · [排字如何避让](docs/LIBRARY.md#按画面留白排字) · [下载 main 源码](https://github.com/zhengzhongqi66-art/smart-video-edit/archive/refs/heads/main.zip)。随包 8 款字体，另登记 79 份可选原件。上述更新尚未包含在下方固定版本中。
+[选字与直排示例](docs/LIBRARY.md#项目字体库) · [排字如何避让](docs/LIBRARY.md#按画面留白排字) · [下载 main 源码](https://github.com/zhengzhongqi66-art/smart-video-edit/archive/refs/heads/main.zip)。随包 8 款字体，另登记 86 份可选原件。按气质、笔形和主副关系推荐，不把字体锁死在一种用途。
 
-### v0.3.0 内测版更新
+**整曲 MV**：用已确认的歌词时码和完整音轨安排主副句；换镜时文字接着显示，不重新入场。可从选定设计版延续字族、比例与用色。只有整句时码的分句仍须听审，不宣称自动逐字对唱。[整曲编排](docs/WORKFLOW.md#整曲编排) · [多维标签](library/font-facets.json)
+
+### 剪映与素材管理
 
 > “剪十条，和上批成片从开头到结尾一起去重。先看 MP4，我选好两条后再做剪映草稿。”
 
@@ -39,7 +41,7 @@
 - **素材可反查**：用文件内容找回视频、音频和相关导出记录。标明配乐同源线索、残余混音或未确认状态，不把母带按字幕切碎。[素材与声音](docs/WORKFLOW.md#素材身份与声音)
 - **全篇去重**：比较历史成片与本批候选，核对同源时长、连续重复和镜头组合。相似镜头经确认可编为同拍组，不靠镜像或倒放凑新镜头。[去重规则](docs/WORKFLOW.md#全篇去重与跨版核对)
 
-[更新记录](CHANGELOG.md) · [升级与回退](docs/SUPPORT.md#版本与升级) · [与 v0.2.0 比较](https://github.com/zhengzhongqi66-art/smart-video-edit/compare/v0.2.0...v0.3.0)
+[更新记录](CHANGELOG.md) · [升级与回退](docs/SUPPORT.md#版本与升级) · [与 v0.3.0 比较](https://github.com/zhengzhongqi66-art/smart-video-edit/compare/v0.3.0...v0.4.0)
 
 ## 先选使用方式
 
@@ -142,8 +144,8 @@
 | 执行器与合成 | [director.cmd](director.cmd) → [src](src/) · [components](components/) · [依赖版本](requirements.txt) |
 | 验证与维护 | [测试](tests/) · [检查与图鉴脚本](scripts/) · [复现实例](examples/README.md) · [协作约定](AGENTS.md) |
 
-**v0.3.0 内测范围**　横竖 1080p，24 / 25 / 30 fps。默认输出 MP4 和本地工程，可选导出剪映草稿。默认人工审片。执行器不自带本地模型，不上传素材到在线渲染服务。
+**v0.4.0 内测范围**　横竖 1080p，24 / 25 / 30 fps。默认输出 MP4 和本地工程，可选导出剪映草稿。默认人工审片。执行器不自带本地模型，不上传素材到在线渲染服务。
 
 **后续验证**　用更多不同来源的教学录屏和电商参考片，检查读屏时间、连续音轨和局部复剪。草稿结构校验不代表所有剪映客户端均可打开，跨版本兼容和回导仍需单独验收。
 
-[固定版本 v0.3.0](https://github.com/zhengzhongqi66-art/smart-video-edit/tree/v0.3.0) · [开发分支 main](https://github.com/zhengzhongqi66-art/smart-video-edit/tree/main) · [v0.1.0 首发包](https://github.com/zhengzhongqi66-art/smart-video-edit/releases/tag/v0.1.0)。第三方许可只适用于对应代码，展示作品与素材不随代码另行授权。
+[固定版本 v0.4.0](https://github.com/zhengzhongqi66-art/smart-video-edit/tree/v0.4.0) · [开发分支 main](https://github.com/zhengzhongqi66-art/smart-video-edit/tree/main) · [v0.1.0 首发包](https://github.com/zhengzhongqi66-art/smart-video-edit/releases/tag/v0.1.0)。第三方许可只适用于对应代码，展示作品与素材不随代码另行授权。
