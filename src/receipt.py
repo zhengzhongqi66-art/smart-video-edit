@@ -65,6 +65,15 @@ def describe(folder,version,at=None):
                global_offset=r.get("global_offset",0),technical=r.get("technical","legacy"))
     if (base/"project.json").is_file():
         snapshot=read(base/"project.json")
+        engine=snapshot.get("visual_engine") or snapshot.get("mv",{}).get("visual_engine")
+        if engine and r["variant"]=="design":out["visual_engine"]=engine
+        if "mv" in snapshot:
+            from components.mv import report as mv_report
+            out["mv"]=mv_report(snapshot,r,timeline_position(r,at) if at is not None else None)
+        elif ("visual_engine" not in snapshot and snapshot.get("audio") and r["variant"]=="design" and
+              sum(l.get("kind") in ("column","reveal","type") and bool(l.get("at"))
+                  for s in snapshot["segments"] for l in s["layers"])>=8):
+            out["mv_notice"]="本版有整轨和多组文字，但没有整曲编排回执，不视为已运行 MV 导演。"
         if at is not None and r.get("variant")=="design":
             pos=timeline_position(r,at)
             for section in snapshot.get("segments",[]):

@@ -396,6 +396,30 @@ def paint(im,L,i,n,A,read):
 def _plain(frame, entry, i, accent):
     a,b,L,read=entry
     if not a<=i<b:return
+    if "visual_phase" in L or "mv_phase" in L:
+        # One global phrase envelope, even when a cut bisects its attack or release.
+        phase=L.get("visual_phase",L.get("mv_phase"))
+        k=phase["offset"]+i-a
+        attack,fall=phase["attack"],phase["release"]
+        on=ease(k/attack) if attack else 1
+        off=ease((phase["duration"]-1-k)/fall) if fall else 1
+        if min(on,off)<=0:return
+        x,y,w,h=L["box"]
+        before=frame.crop((x,y,x+w,y+h))
+        patch=before.copy()
+        if "finish" in L:
+            from components import ink_paint
+            ink_paint.apply(patch,L)
+        else:paint(patch,dict(L,box=[0,0,w,h],rise=0,fall=0),0,1,accent,None)
+        if phase["mode"]=="unfold" and on<1:
+            from components.ink_paint import travel
+            patch=travel(before,patch,on,L["kind"]=="column")
+        elif phase["mode"]=="wipe" and on<1:
+            if L["kind"]=="column":patch=patch.crop((0,0,w,round(on*h)))
+            else:patch=patch.crop((0,0,round(on*w),h))
+        elif on*off<1:patch=Image.blend(before,patch,on*off)
+        frame.paste(patch,(x,y))
+        return
     opacity=L.get("intensity",1)
     before=frame.copy() if opacity<1 else None
     paint(frame,L,i-a,b-a,accent,read)

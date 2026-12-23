@@ -111,6 +111,9 @@ def validate(seg,canvas,assets):
     for L in seg["layers"]:
         kind=L["kind"]
         need(kind in motion.KINDS,"未知动画："+kind)
+        if "finish" in L:
+            from components.ink_paint import validate as check_ink
+            check_ink(L)
         if kind=="chart":
             from components.charts import validate as check_chart
             check_chart(L)
@@ -209,6 +212,13 @@ def master_clock(cue,src,offset,frames,fps,ffversion):
 
 def plan(folder,project,clean=False,only=None,*,snapshot_locks=None):
     need(project["schema"]==1 and project["type"] in TYPES,"版本或类型不正确")
+    if "visual_engine" in project or any("visual_phase" in l for s in project["segments"] for l in s["layers"]):
+        from components.visual_clock import check as check_visual
+        check_visual(project)
+    if ({"mv","mv_key"} & project.keys() or project.get("format")=="mv-director/v1" or
+            any("mv_phase" in l for s in project["segments"] for l in s["layers"])):
+        from components.mv import check as check_mv
+        check_mv(project)
     canvas=project["canvas"]
     w,h,fps=canvas
     need([w,h] in ([1920,1080],[1080,1920]) and fps in [24,25,30],"请使用全高清横/竖屏与 24/25/30 fps")
@@ -282,6 +292,8 @@ def plan(folder,project,clean=False,only=None,*,snapshot_locks=None):
             if any("font" in l for l in s["layers"]):
                 from components.typefaces import fingerprints
                 deps["$fonts"]=[digest(ROOT/"components/typefaces.py"),fingerprints(s["layers"])]
+            if any("finish" in l or l.get("visual_phase",l.get("mv_phase",{})).get("mode")=="unfold" for l in s["layers"]):
+                deps["$ink"]=digest(ROOT/"components/ink_paint.py")
             if any(l["kind"]=="column" for l in s["layers"]):
                 deps["$column"]=digest(ROOT/"components/vertical.py")
             if any("time_map" in l for l in s["layers"]):
@@ -291,7 +303,7 @@ def plan(folder,project,clean=False,only=None,*,snapshot_locks=None):
                                 digest(ROOT/"components/scene_paint.py"),digest(ROOT/"components/scene_fx.py")]
             if any(l["kind"]=="chart" for l in s["layers"]):
                 deps["$charts"]=digest(ROOT/"components/charts.py")
-            if "scene" in s or any(l["kind"]=="vector" for l in s["layers"]):
+            if "scene" in s or any(l["kind"]=="vector" or "motif" in l.get("finish",{}) for l in s["layers"]):
                 from components.vector import FONTTOOLS
                 deps["$vector"]=[FONTTOOLS,digest(ROOT/"components/vector.py")]
             if "scene" in s or any(l["kind"]=="particles" for l in s["layers"]):

@@ -116,9 +116,12 @@ def evidence(layer, frames):
     """Record resolved typography at render time. Reporting never looks up a newer font."""
     face = layer["font"]
     spec = catalogue()[face]
-    return dict(name=layer.get("name"), kind=layer["kind"], at=layer.get("at",[0,frames]),
+    info = dict(name=layer.get("name"), kind=layer["kind"], at=layer.get("at",[0,frames]),
                 box=layer.get("box"), font=face, weight=weight_for(layer),
                 sha256=spec["sha256"], license_sha256=spec["license_sha256"])
+    if "visual_phase" in layer:info["visual_phase"]=layer["visual_phase"]
+    if "finish" in layer:info.update(finish=layer["finish"],size=layer["size"],color=layer["color"])
+    return info
 
 
 def cli(args):

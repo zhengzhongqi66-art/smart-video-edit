@@ -131,6 +131,12 @@ def verify(folder,version):
     for name in expected:
         need(digest(base/name)==r["sidecars"][name],f"{name} 已更改")
     p=read(base/"project.json");locks=read(base/"sources.lock.json")
+    if "visual_engine" in p:
+        from components.visual_clock import check as check_visual
+        check_visual(p)
+    if "mv" in p or "mv_key" in p or p.get("format")=="mv-director/v1":
+        from components.mv import check as check_mv
+        check_mv(p)
     timeline=read(base/"timeline.json")
     need(all(doc.get("project_id",folder.name)==folder.name for doc in (p,r,timeline)),
          "项目 ID 不符")
@@ -173,6 +179,21 @@ def verify(folder,version):
         captions+=len(sec["captions"])
         # Older sidecars omitted the optional label box.
         labels=expected_sec["labels"]
+        if "visual_engine" in p:
+            keys=("name","font","kind","at","box","weight","visual_phase","finish")
+            planned=[tuple(l.get(k) for k in keys) for l in item["layers"] if "visual_phase" in l]
+            actual=[tuple(l.get(k) for k in keys) for l in segment.get("typography",[]) if "visual_phase" in l]
+            need(planned==actual,"排字的字体、位置或动效时钟与渲染回执不一致")
+        if "mv" in p:
+            wanted_fonts=[(l["name"],l["font"],l["at"],l["box"],l["weight"])
+                          for l in item["layers"] if "mv_phase" in l]
+            measured=[(l["name"],l["font"],l["at"],l["box"],l["weight"])
+                      for l in segment.get("typography",[])]
+            need(wanted_fonts==measured,"MV 词组的字体、时窗或位置与渲染回执不一致")
+        if "visual_engine" in p or "mv" in p:
+            def finish(rows):
+                return [(l["name"],l["size"],l["color"],l["finish"]) for l in rows if "finish" in l]
+            need(finish(item["layers"])==finish(segment.get("typography",[])),"字面、边缘或强调色与渲染回执不一致")
         if all("box" not in label for label in sec["labels"]):
             labels=[{k:v for k,v in label.items() if k!="box"} for label in labels]
         need(sec["labels"]==labels,"时间轴包装标签与项目快照不一致")

@@ -1,5 +1,7 @@
 """Measure picture space on the compositor's source clock. No labels, tracking or AI."""
 from pathlib import Path
+from contextlib import closing
+from editclock import overlaps
 import subprocess as sp
 
 import cv2 as cv
@@ -79,6 +81,7 @@ class Field:
             ink = (float(lo.min())+.05)/.05
             paper = 1.05/(float(hi.max())+.05)
             self.cache[tuple(rect)] = dict(color="#000000" if ink>=paper else "#ffffff",
+                luma=[round(float(lo.min()),5),round(float(hi.max()),5)],
                 contrast=round(max(ink,paper),3),
                 texture=round(float(self.edges[area].mean(axis=(1,2)).max()),4),
                 movement=round(float(self.changes[area].mean(axis=(1,2)).max()),4))
@@ -96,7 +99,7 @@ def probe(project, seg, item, at, overlay):
     iw,ih = item["dims"]
     scale = min(p/iw,q/ih)
     active = [round(x+(p-iw*scale)/2),round(y+(q-ih*scale)/2),round(iw*scale),round(ih*scale)]
-    picture = Field(rgb,active)
+    picture = Picture(rgb,active)
     metrics = dict(sample_frames=indices,source_start_s=start,active_picture=active,
                    centre=[round(c,4) for c in picture.centre],
                    peak_delta=round(picture.motion,4),large_changes=picture.cuts,
@@ -105,4 +108,87 @@ def probe(project, seg, item, at, overlay):
         return picture,metrics
     # Exterior title cells sit on atmosphere, never score letterboxing as picture space.
     bg = atmosphere(round(480*w/max(w,h)),round(480*h/max(w,h)),seg["bg"],project["accent"])
-    return Field(np.asarray(bg)[None],[0,0,w,h]),metrics
+    return Picture(np.asarray(bg)[None],[0,0,w,h]),metrics
+
+
+class Picture(Field):
+    """Distance to a strong contour over the entire window, in output pixels."""
+    def __init__(self,rgb,rect):
+        super().__init__(rgb,rect)
+        _,h,w = self.light.shape
+        # Include chromatic boundaries: equal luminance does not imply an empty area.
+        contours = np.zeros((h,w),np.uint8)
+        for frame in rgb:
+            for channel in cv.split(frame):
+                contours |= cv.Canny(cv.GaussianBlur(channel,(3,3),.75),65,135)
+        distances = cv.distanceTransform(255-contours,cv.DIST_L2,5)
+        self.distances = np.minimum(distances,w+h)*min(rect[2]/w,rect[3]/h)
+
+    def read(self,rect):
+        signal = super().read(rect)
+        if "clearance_px" not in signal:
+            x,y,w,h = self.rect
+            a,b,c,d = rect
+            rows,cols = self.distances.shape
+            left,top = (a-x)*cols/w,(b-y)*rows/h
+            patch = self.distances[int(top):int(np.ceil(top+d*rows/h)),int(left):int(np.ceil(left+c*cols/w))]
+            signal["clearance_px"] = int(min(max(w,h),patch.min()))
+        return signal
+
+
+def fields(seg, windows, asset, canvas):
+    """Decode once per shot, using motion.frames' exact seek and fps filter, never its letterbox."""
+    width,height,fps = canvas
+    path = asset["path"]
+    iw,ih = asset["dims"]
+    z = min(width/iw,height/ih)
+    rect = [round((width-iw*z)/2),round((height-ih*z)/2),round(iw*z),round(ih*z)]
+    scale = min(1,360/max(iw,ih))
+    w,h = max(1,round(iw*scale)),max(1,round(ih*scale))
+    if path.suffix.lower() in IMAGES:
+        with Image.open(path) as raw:
+            rgb = np.asarray(ImageOps.exif_transpose(raw).convert("RGB").resize((w,h),Image.Resampling.LANCZOS))
+        for a,_ in windows:yield [a],Picture(rgb[None],rect)
+        return
+    indices = [sorted(set(np.linspace(a,b-1,min(17,b-a),dtype=int).tolist())) for a,b in windows]
+    # A short expression regardless of timeline length: decode downsized frames, keep only probes.
+    vf = f"setpts=PTS-STARTPTS,fps={fps:.10f}:round=near,scale={w}:{h}:flags=area"
+    last = indices[-1][-1]
+    cmd = FF+["-threads","3","-ss",str(seg["layers"][0].get("start",0)),
+              "-protocol_whitelist","file,pipe","-i",str(path),"-map","0:v:0","-an","-sn",
+              "-filter_threads","2","-vf",vf,"-frames:v",str(last+1),"-pix_fmt","rgb24","-f","rawvideo","pipe:1"]
+    with sp.Popen(cmd,stdout=sp.PIPE,bufsize=4<<20) as process:
+        cursor = -1
+        try:
+            for ids in indices:
+                probes = []
+                for frame in ids:
+                    while cursor<frame:
+                        raw = process.stdout.read(w*h*3)
+                        need(len(raw)==w*h*3,"画面采样不足，不沿用前帧")
+                        cursor += 1
+                    probes.append(np.frombuffer(raw,np.uint8).reshape(h,w,3))
+                yield ids,Picture(np.stack(probes),rect)
+            need(not process.wait(),"画面采样失败")
+        finally:
+            if process.poll() is None:process.kill()
+
+
+def observations(project,assets,lines):
+    """Yield all intersecting picture fields for a cue before selecting its ONE geometry."""
+    offset = 0
+    pending = []
+    for seg in project["segments"]:
+        end = offset+seg["frames"]
+        group = [c for c in lines if overlaps(c["at"],[offset,end]) and not c.get("rest")]
+        if group:
+            windows = [[max(0,c["at"][0]-offset),min(seg["frames"],c["at"][1]-offset)] for c in group]
+            stream = fields(seg,windows,assets[seg["layers"][0]["src"]],project["canvas"])
+            with closing(stream):
+                for c,(ids,space) in zip(group,stream,strict=True):
+                    pending.append((seg["id"],[f+offset for f in ids],space))
+                    if c["at"][1]<=end:
+                        yield c,pending
+                        pending = []
+        offset = end
+    need(not pending,"文字越出镜头时钟")
