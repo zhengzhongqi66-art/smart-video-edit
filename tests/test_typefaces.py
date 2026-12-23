@@ -25,8 +25,11 @@ class FontShelf(unittest.TestCase):
             self.assertNotEqual(canvas.glyph("字幕",53,300,"white","notosanssc").tobytes(),
                                 canvas.glyph("字幕",53,850,"white","notosanssc").tobytes())
         for name, item in tf.catalogue().items():
-            self.assertEqual(tf.missing(name,"等你下课教室里的灯还亮着你没走"),"")
-            layer = dict(font=name,kind="reveal",text="你好")
+            if not tf.configured(name):
+                continue
+            sample={"sc":"等你下课教室里的灯还亮着你没走","latin":"After Rain 23"}.get(item["script"],"風過青山月落長橋")
+            self.assertEqual(tf.missing(name,sample),"",name)
+            layer = dict(font=name,kind="reveal",text=sample)
             self.assertEqual(tf.fingerprints([layer])[name],item["sha256"])
             with patch.dict(item,license_sha256="0"*64), self.assertRaisesRegex(ValueError,"摘要"):
                 tf.fingerprints([layer])

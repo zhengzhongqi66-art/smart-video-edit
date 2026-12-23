@@ -87,6 +87,7 @@ class DirectorTest(unittest.TestCase):
             layer=dict(kind=kind,box=[15,15,280,140],rise=2)
             if kind in ("media","seam"):layer["src"]="image"
             if kind=="gather":layer.update(text="轮廓",font="zcoolxiaowei")
+            if kind=="column":layer.update(text="落款",font="notosanssc",weight=300)
             if kind=="printtone":layer.update(vignette=.65)
             if kind=="scoreflow":layer["events"]=[[1,71,3]]
             if kind=="chart":
