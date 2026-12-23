@@ -97,7 +97,8 @@ def composite(frame, layer, i, n, opacity):
         from .scoreflow import strip
         mask=strip(layer,i,w,h)
     else:
-        art=glyph(layer["text"],min(160,h),500,"#ffffff",layer["font"])
+        from .typefaces import weight_for
+        art=glyph(layer["text"],min(160,h),weight_for(layer),"#ffffff",layer["font"])
         factor=min(.92*w/art.width,.62*h/art.height)
         alpha=art.getchannel("A").resize((max(1,int(art.width*factor)),max(1,int(art.height*factor))),Image.Resampling.LANCZOS)
         mask=np.zeros((h,w),np.uint8)

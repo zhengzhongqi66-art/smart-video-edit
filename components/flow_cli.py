@@ -97,6 +97,11 @@ def build(a,video,sha,info):
         layers.append(dict(kind="printtone",box=[0,0,w,h]))
     appearance=dict(ink=a.ink,halo=a.halo,dust=a.dust,softness=.6)
     if a.mode in ("title","classical"):
+        if getattr(a,"weight",None) is not None:
+            from .typefaces import catalogue
+            spec=catalogue().get(a.font)
+            need(spec and spec["weights"][0]<=a.weight<=spec["weights"][1],"所选字体没有该字重")
+            appearance["weight"]=a.weight
         end=min(n,round(7.5*fps)) if a.mode=="classical" else n
         layers.append(dict(kind="gather",name="headline",text=a.title,font=a.font,
                            box=[w//24,h//2,w*2//5,h//5],at=[0,end],fall=min(fps,end//3),**appearance))
@@ -162,6 +167,7 @@ def cli(argv):
         if mode in ("title","classical"):
             p.add_argument("--title",required=True)
             p.add_argument("--font",default="zcoolxiaowei")
+            p.add_argument("--weight",type=int,help="真实字重，先用 fonts 核对")
             p.add_argument("--composer")
             p.add_argument("--subtitle")
         if mode=="classical":
