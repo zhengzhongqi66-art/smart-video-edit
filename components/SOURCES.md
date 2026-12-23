@@ -8,6 +8,12 @@
 
 遵循 [SIL OFL 1.1](https://openfontlicense.org/open-font-license-official-text/)。字体可用于商业视频标题和字幕。再分发字体软件时保留各自版权及许可文本，遵守保留名称条款，不得单独出售字体。软件、视频素材与媒体示例的授权不由字体许可覆盖。
 
+### 扩展清单与分组依据
+
+[字体清单](../library/fonts.json)逐一登记原始 TTF、版本、许可来源和两份 SHA-256。87 份文件共 86 个家族：80 个来自 [Google Fonts OFL](https://github.com/google/fonts/tree/main/ofl)，另有 [IBM Plex Sans SC](https://github.com/IBM/plex/tree/master/packages/plex-sans-sc)、[得意黑](https://github.com/atelier-anchor/smiley-sans/releases/tag/v2.0.1)、[霞鹜文楷](https://github.com/lxgw/LxgwWenKai)（常规与 Light）、[小赖](https://github.com/lxgw/kose-font)、[悠哉](https://github.com/lxgw/yozai-font)、[臻楷](https://github.com/lxgw/LxgwZhenKai)。得意黑的源链接片段标记压缩包内原件名称，摘要对应 TTF 而非 ZIP。各目录 OFL.txt 是随包或同一上游的许可原文。仅上述 8 款原件随仓库提供，其余 79 份只收录元数据。依照 [SIL OFL 1.1](https://openfontlicense.org/open-font-license-official-text/) 和[使用说明 §1.1](https://openfontlicense.org/ofl-faq/) 可用于商业视频文字设计；如分发字体软件须另遵守保留版权、许可等条件，不能单独出售字体。
+
+本机 2026-12-23 取得 [Google Fonts 公开目录](https://fonts.google.com/metadata/fonts) 快照，1,961 个家族，SHA-256 为 `89008d89fc78fda73e76d872ca0db215bdeab2e1a8c0539d1918ce4bf9c29acd`。用 [positions](font_ranking.py) 在全部家族中按 subsets 和 category 交叉分组，名次 = 1 + 本组 popularity 值更小的家族数，并列不打散；total 为全组数量，包括非 OFL 或未收录者。该位置是依[公开热度排序](https://developers.google.com/fonts/docs/developer_api#sorting)口径的本地重算，不是官方视频榜、下载总量或趋势排名。清单每个家族只展示一个主分组，未收录在目录的 6 个补充家族不参与。原目录快照留本地用于复核，不在运行时联网。详见[使用说明](../docs/LIBRARY.md#项目字体库)。
+
 ## Video Shotcraft
 
 2026-12-17 · [Gallery](https://vincentwei1021.github.io/video-shotcraft/) / [目录索引](https://vincentwei1021.github.io/video-shotcraft/api/library.json)（目录版本 `bdd94be16d60fa8f`）/ [项目及许可](https://github.com/Vincentwei1021/video-shotcraft/blob/main/LICENSE)。为便于检索，仅用类别、卡名、效果 ID 对照 10 类、124 个卡名、150 个效果。27 与 28 共用 light-play-moves。中文标签、参数、时序、程序图形和逐帧绘制为本地实现；不包含上游 TSX、媒体、预览或运行时，不依赖 Remotion、Recordly 或在线服务。
