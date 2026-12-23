@@ -1,5 +1,4 @@
 """Offline OFL catalogue. Project layers reference IDs, never arbitrary file paths."""
-import argparse
 from functools import lru_cache
 from hashlib import sha256
 from io import BytesIO
@@ -25,6 +24,12 @@ def catalogue():
     return json.loads((LIB / "fonts.json").read_text("utf8"))
 
 
+def configured(face):
+    """Only absent optional families are skipped; incomplete installations fail validation."""
+    spec = catalogue()[face]
+    return not spec.get("optional") or (LIB / "fonts" / face).exists()
+
+
 def checked(face):
     if not isinstance(face, str) or not re.fullmatch("[a-z0-9-]+", face) or face not in catalogue():
         raise ValueError(f"未知字体 ID：{face}，请查 director.cmd fonts")
@@ -43,12 +48,19 @@ def checked(face):
     return read(spec["file"], spec["sha256"])
 
 
-@lru_cache(10)
+@lru_cache(4)
 def content(face):
-    return checked(face)
+    data = checked(face)
+    with TTFont(BytesIO(data), lazy=True) as font:
+        axes = font["fvar"].axes if "fvar" in font else []
+        wght = next((axis for axis in axes if axis.axisTag == "wght"), None)
+        actual = ([wght.minValue, wght.maxValue] if wght else [font["OS/2"].usWeightClass]*2)
+        if actual != catalogue()[face]["weights"]:
+            raise ValueError(f"字体字重范围与原件不符：{face}")
+    return data
 
 
-@lru_cache(10)
+@lru_cache(128)
 def coverage(face):
     with TTFont(BytesIO(content(face)), lazy=True) as f:
         return frozenset(f.getBestCmap())
@@ -59,15 +71,36 @@ def missing(face, text):
     return "".join(dict.fromkeys(ch for ch in text if ord(ch) not in points))
 
 
+@lru_cache(128)
+def axes(face):
+    """Do not assume that weight comes first (e.g. Inter starts with opsz)."""
+    with TTFont(BytesIO(content(face)), lazy=True) as font:
+        return tuple((ax.axisTag, ax.defaultValue) for ax in font["fvar"].axes) if "fvar" in font else ()
+
+
+def weight_for(layer):
+    """Static faces keep their authentic weight, including in old plans with a style weight."""
+    face = layer["font"]
+    low, high = catalogue()[face]["weights"]
+    if low == high:
+        return low
+    default = {"chapter": 690, "gather": 500, "column": 400}.get(layer["kind"], 820)
+    value = layer.get("weight", min(high, max(low, default)))
+    if type(value) not in (int, float) or not low <= value <= high:
+        raise ValueError(f"{face} 可用字重 {low}–{high}，不合成或替换")
+    return value
+
+
 def preflight(layer):
     face = layer.get("font")
     if not isinstance(face, str) or not face:
         raise ValueError("字体 ID 必须为非空字符串")
-    if layer["kind"] not in ("reveal","type","metric","chapter","end","gather") or "motif" in layer:
+    if layer["kind"] not in ("reveal","type","metric","chapter","end","gather","column") or "motif" in layer:
         raise ValueError("指定字体仅支持普通文字层，不用于预制图案或媒体")
     absent = missing(face, layer["text"])
     if absent:
         raise ValueError(f"字体 {face} 缺字：{absent}，请换用覆盖完整的字体")
+    weight_for(layer)
     return face
 
 
@@ -79,36 +112,15 @@ def fingerprints(layers):
     return {face: catalogue()[face]["sha256"] for face in sorted(faces)}
 
 
+def evidence(layer, frames):
+    """Record resolved typography at render time. Reporting never looks up a newer font."""
+    face = layer["font"]
+    spec = catalogue()[face]
+    return dict(name=layer.get("name"), kind=layer["kind"], at=layer.get("at",[0,frames]),
+                box=layer.get("box"), font=face, weight=weight_for(layer),
+                sha256=spec["sha256"], license_sha256=spec["license_sha256"])
+
+
 def cli(args):
-    parser = argparse.ArgumentParser(description="本地字体与文字覆盖检查")
-    parser.add_argument("--text", default="等你下课")
-    parser.add_argument("--specimen", action="store_true", help="生成本机字样对照，不覆盖旧文件")
-    opts = parser.parse_args(args)
-    if not opts.text.strip() or len(opts.text)>100 or not opts.text.isprintable():
-        parser.error("请输入 1–100 个可见字符")
-    available = []
-    for face, item in catalogue().items():
-        try:
-            absent = missing(face,opts.text)
-            state = "缺字：" + absent if absent else "覆盖完整"
-            if not absent:
-                available.append(face)
-        except ValueError as exc:
-            state = str(exc)
-        print(face, item["name"], item["style"], item["license"], state)
-    if opts.specimen and available:
-        from components import canvas as c
-        from PIL import Image
-        from uuid import uuid4
-        sheet = Image.new("RGB",(1580,140*len(available)+36),"#13272B")
-        for j,face in enumerate(available):
-            y = 88+j*140
-            c.text(sheet,catalogue()[face]["name"],46,y-18,31,"#FFDB96",550)
-            c.text(sheet,face,46,y+22,19,"#ABC5C3",400)
-            c.text(sheet,opts.text,340,y,91,"#FFF9ED",400,limit=1195,face=face)
-            if j: c.line(sheet,40,y-70,1540,y-70,"#35484B",1)
-        target = ROOT/"work"/"typeproofs"/(uuid4().hex+".png")
-        target.parent.mkdir(parents=True,exist_ok=True)
-        sheet.save(target)
-        print(target)
-    return 0 if available else 1
+    from .font_selection import cli as run
+    return run(args)

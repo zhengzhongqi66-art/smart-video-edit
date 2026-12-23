@@ -28,9 +28,11 @@ def default_font():
 def font(size,b,face=None):
  if face is not None:
   from io import BytesIO
-  from components.typefaces import content
+  from components.typefaces import axes, content
   f=ImageFont.truetype(BytesIO(content(face)),round(size))
-  if face=="notosanssc":f.set_variation_by_axes([b])
+  variation=axes(face)
+  if variation:
+   f.set_variation_by_axes([b if tag=="wght" else default for tag,default in variation])
   return f
  f=ImageFont.truetype(str(default_font()),round(size))
  f.set_variation_by_axes([b])
