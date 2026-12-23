@@ -13,6 +13,9 @@ KINDS = ("focus", "orbit", "label") + LIGHTS
 def request(args):
     """Freeze the exact scope, not an account-wide permission or a rendering grant."""
     typeset=getattr(args,"typeset",[])
+    carry=getattr(args,"carry_type",[])
+    focus=getattr(args,"type_focus",[])
+    need(not (carry or focus) or typeset,"强调和续显不授予叠字权限，须逐段指定排字")
     if not (args.overlay or args.keep or args.avoid_box or typeset):
         return None
     need(args.type, "指定叠加或原样段时须使用单项目")
@@ -22,6 +25,8 @@ def request(args):
     if typeset:
         need(args.staging=="responsive","指定智能排字须选择 responsive 编排")
         recipe["typeset"]=typeset
+        if carry:recipe["carry"]=carry
+        if focus:recipe["type_focus"]=focus
     if any(r.partition(":")[2].partition(":")[0] in LIGHTS for r in args.overlay):
         from motion import KINDS as available
         need("lightfield" in available, "本工作区没有场内光效组件，不能替换成其他效果")
@@ -127,6 +132,31 @@ def prepare(brief,request):
         frame_span(at,round((s["range"][1]-s["range"][0])*fps))
         s.update(protect=True,layout="full",typeset=dict(at=at,box=region(box,canvas),role=role,
                                                        title=title,detail=detail))
+    for raw in request.get("type_focus",[]):
+        sid,_,word=raw.partition(":")
+        scope=shot(sid).get("typeset")
+        need(scope and not scope["detail"] and "focus" not in scope and word and
+             word==word.strip() and scope["title"].count(word)==1 and word!=scope["title"],
+             "强调候选须是单层主文案中唯一、连续的部分原文")
+        scope["focus"]=word
+    order=list(by_id)
+    for raw in request.get("carry",[]):
+        chain=raw.split(":")
+        need(len(chain)>=2 and chain[0] in order,"续显需要至少两个已授权段")
+        i=order.index(chain[0])
+        need(order[i:i+len(chain)]==chain,"续显必须按照原顺序相邻，不能跳段")
+        for j,sid in enumerate(chain):
+            s=shot(sid)
+            scope=s.get("typeset")
+            need(scope and "carry" not in scope,"续显不能重复或跨越未授权段")
+            if j:
+                first=by_id[chain[0]]["typeset"]
+                need(all(scope.get(k)==first.get(k) for k in ("role","title","detail","focus")),
+                     "续显的用途、主副文案及强调必须相同")
+            n=round((s["range"][1]-s["range"][0])*fps)
+            a,b=scope["at"]
+            need((not j or a==0) and (j==len(chain)-1 or b==n),"续显时窗必须在切点相接")
+            scope["carry"]=chain
     for s in by_id.values():
         if "layer_policy" in s:
             s["protect"]=True
@@ -164,17 +194,38 @@ def typeset_layers(policy,canvas,n):
     if scope["detail"]:expected.append(("support",scope["detail"]))
     rows=[]
     if not policy["effects"]:return rows
+    if not scope["detail"] and len(policy["effects"])>1:
+        from components.visual_text import parts
+        cue=dict(text=scope["title"],focus=scope.get("focus"))
+        runs=parts(cue)
+        need(cue.get("script_runs") or cue["focus"],"未授权拆换主文案")
+        expected=[("lead_"+str(i),v) for i,v in enumerate(runs)]
     need(len(policy["effects"])==len(expected),"排字文案不完整")
     for spec,(name,text) in zip(policy["effects"],expected,strict=True):
         fields={"effect","kind","name","text","at","box","font","weight","size","color","rise","align"}
         column=spec["kind"]=="column"
         fields.add("tracking" if column else "min_size")
+        finish=scope.get("ink",{}).get(name)
+        if finish is not None:
+            from components.ink_paint import validate as check_ink
+            fields.add("finish")
+            need(spec.get("finish")==finish and finish.get("accent") is None,"排字超出核定字色或追加装饰")
+            check_ink(spec)
+        if "visual_phase" in spec:
+            fields.add("visual_phase")
+            from components.visual_clock import validate
+            left,right=frame_span(spec["at"],n)
+            phase=spec["visual_phase"]
+            validate(phase,right-left)
+            if "carry" not in scope:
+                need(phase["offset"]==0 and phase["duration"]==right-left and phase["attack"]==spec["rise"],
+                     "单段时钟与排字窗口不符")
         need(set(spec)==fields and spec["effect"]=="typeset" and spec["kind"] in ("column","reveal")
              and spec["name"]==name and spec["text"]==text,"排字类型或文案与授权不符")
         start,end=frame_span(spec["at"],n)
         box=spec["box"]
         need(a<=start<end<=b and type(spec["rise"]) is int and 0<=spec["rise"]<end-start
-             and 0<=spec["align"]<=1 and spec["color"] in ("#ffffff","#000000")
+             and 0<=spec["align"]<=1 and (finish is not None or spec["color"] in ("#ffffff","#000000"))
              and min(box[2:])>0 and intersection(box,scope["box"])==box
              and not any(hits(box,l["box"]) for l in rows),"排字越界或相互遮挡")
         layer={k:v for k,v in spec.items() if k!="effect"}

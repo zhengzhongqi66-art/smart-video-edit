@@ -52,7 +52,7 @@ def _discover(root,args):
         yield root,args.type,args.title or root.name
         return
     need(not any((args.title,args.product,args.assign,args.recipe,args.motion,args.style,args.reuse_shots,args.staging,
-                  args.overlay,args.keep,args.avoid_box,args.typeset)),
+                  args.overlay,args.keep,args.avoid_box,args.typeset,args.carry_type,args.type_focus)),
          "指定项目参数时需用 --type 处理单个目录，避免把同一文案套进整批")
     for group in sorted(root.iterdir()):
         kind=KINDS.get(group.name.casefold())
@@ -89,6 +89,10 @@ def _identity(job,kind,title,args):
     need(not (args.reuse_shots and (ref or args.assign or args.fresh_shots)),
          "复用选镜不能和同源还原、手动指派或重新选镜混用")
     kit=library.choose(kind,args.recipe,args.style,args.motion,args.staging) if not ref else None
+    if args.art_from:
+        from components.art_direction import reference
+        kit["art_direction"]=reference(*args.art_from,support=getattr(args,"art_support",None))
+        kit["sha256"]=key({k:v for k,v in kit.items() if k!="sha256"})
     if args.type and kind=="commerce" and not ref:
         need(args.product,"单项目电商需明确 --product；不能把宣传标题当作商品 ID")
     product=(args.product or (job.name if not args.type else None)) if kind=="commerce" else None
@@ -470,9 +474,15 @@ def parse(argv):
     parser.add_argument("--type",choices=p.TYPES)
     for name in ("title","product","style","motion","recipe"):parser.add_argument("--"+name)
     parser.add_argument("--staging",help="编排：responsive、adaptive、press、scope、folio、sequence，或用 / 自选开篇/过程/收尾")
+    parser.add_argument("--art-from",nargs=2,metavar=("PROJECT","VERSION"),help="仅参考指定设计版的字族、用色和层次；不扩大原画授权")
+    parser.add_argument("--art-support",choices=("body",),help="副字与正文字族一致")
+    parser.add_argument("--carry-type",action="append",default=[],metavar="A:B[:C]",
+                        help="已各自授权相同文案、时窗相接的相邻段共用版式和动效时钟")
+    parser.add_argument("--type-focus",action="append",default=[],metavar="SEG:原词",
+                        help="单行主文案的原词强调候选；空间或对比不足时保留整句")
     parser.add_argument("--typeset",action="append",nargs=7,default=[],
                         metavar=("SEG","ROLE","START","END","BOX","TITLE","DETAIL"),
-                        help="responsive 原画排字；段内起止秒，区域 full 或 x,y,w,h，无副文案用 -")
+                        help="原画排字（默认使用 responsive）；段内起止秒，区域 full 或 x,y,w,h，无副文案用 -")
     parser.add_argument("--keep",action="append",default=[],metavar="SEG",help="指定原画段，不加包装")
     parser.add_argument("--overlay",action="append",default=[],metavar="SEG:EFFECT[:START:END[:BOX[:TEXT]]]",
                         help="原画叠加；时间用段内秒数，区域为输出像素 x,y,w,h")
@@ -482,6 +492,9 @@ def parse(argv):
     for name in ("approved-sources","verified-markers","approved-audio","dry-confirmed","preview","fresh-shots"):
         parser.add_argument("--"+name,action="store_true")
     args=parser.parse_args(argv)
+    if (args.typeset or args.art_from) and args.staging is None:args.staging="responsive"
+    need(not args.art_support or args.art_from,"副字跟随正文需要明确的设计版")
+    need(not args.art_from or (args.type and args.staging=="responsive"),"风格基线只适用于单任务响应式编排")
     need(not args.preview or args.approved_sources,"未确认素材，只允许计划")
     need(not args.dry_confirmed or args.approved_audio,"干声声明须配合已确认独立音源")
     args.root=inventory._root(args.root)

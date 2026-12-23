@@ -1,11 +1,12 @@
 """Frame-aware copy planner. Compile normal editable layers; no decisions during playback."""
 from copy import deepcopy
-import math
+from collections import Counter
 import re
 
 from pipeline import digest, key, need, ROOT
-from editclock import hits, overlaps
-from components import canvas, picture_field, typefaces, vertical
+from editclock import overlaps
+from components import picture_field, typefaces, type_pair, visual_text, visual_layout, visual_clock, art_direction
+from components.visual_text import measure, reading_frames
 from motion import copy_layout
 
 ROLES = ("auto","title","lyric","credit","instruction","metric","caption")
@@ -13,11 +14,9 @@ HAN = re.compile(r"[\u3400-\u9fff]")
 
 
 def select():
-    files = ("components/responsive.py","components/picture_field.py","components/typefaces.py",
-             "components/canvas.py","components/vertical.py","components/layer_policy.py",
-             "library/fonts.json","src/direction.py","src/motion.py")
+    files = ("components/responsive.py","components/layer_policy.py","src/direction.py")
     return dict(name="responsive",label="按实拍留白、内容和阅读时间联合编排",
-                compiler=key([digest(ROOT/name) for name in files]))
+                visual_engine=visual_layout.compiler(),compiler=key([digest(ROOT/name) for name in files]))
 
 
 def classify(request, title, genre):
@@ -33,14 +32,6 @@ def classify(request, title, genre):
     if (len(title)>18 and HAN.search(title)) or len(title)>44:
         return "caption","长句"
     return "title","短标题"
-
-
-def reading_frames(texts,fps):
-    # Count Latin words, number groups, pauses and ideographs separately.
-    tokens = re.findall(r"[A-Za-z]+|\d+(?:[.,]\d+)*|[^\s]", " ".join(texts))
-    units = sum(1.5 if t[0].isdigit() else 1.3 if t[0].isascii() and t[0].isalpha()
-                else .55 if t in "，。、；：！？,.;:!?" else 1 for t in tokens)
-    return math.ceil(fps*max(.8,.32+units/6.5+.14*(len(texts)-1)))
 
 
 def font_for(text,role,secondary,strong,genre,compact=False):
@@ -80,66 +71,31 @@ def font_for(text,role,secondary,strong,genre,compact=False):
     return None
 
 
-def measure(layer, width, upright):
-    """Measure the exact face; never allow the compositor to silently shrink a hierarchy."""
-    size = layer["size"]
-    if upright:
-        layer.update(kind="column",tracking=round(size*.12))
-        w,h,_ = vertical.measure(layer)
-        return w+6,h+6
-    layer.update(kind="reveal",min_size=size)
-    f = canvas.font(size,layer["weight"],layer["font"])
-    def bounds(line):
-        l,t,r,b = f.getbbox(line)
-        return r-l+4,b-t+4
-    w,h = bounds(layer["text"])
-    if w+14<=width:
-        return w+14,math.ceil(h/.9)+4
-    # Line breaks are delegated to the same punctuation/word-aware wrapper used for rendering.
-    plan = copy_layout(layer,width,3*size)
-    if plan and len(plan[0])==2:
-        return width,sum(bounds(line)[1] for line in plan[0])+plan[-1]+4
-    return None
-
-
-def group(copy, fonts, size, limit, upright, floor):
-    """Order is hierarchical, not painter's order. Small copy never crowds out the lead."""
+def group(copy,fonts,size,limit,upright,floor):
+    """Role hierarchy uses optical support sizes and preserves the authored headline size."""
     gap = round(size*.27)
-    layers = []
+    layers,metrics = [],[]
     advance = extent = 0
     for (name,text,level),(face,weight) in zip(copy,fonts,strict=True):
-        px = size if level=="lead" else max(floor,round(size*(.4 if level=="index" else .49)))
-        if level!="lead" and px>size*.66:
-            return None
+        if level=="lead":
+            px = size
+        else:
+            nominal = max(floor,round(size*(.4 if level=="index" else .49)))
+            px = max(floor,type_pair.adapt(text,face,weight,nominal)[0])
+            if px>size*.66:return None
         row = dict(text=text,font=face,weight=weight,size=px,name=name)
         dims = measure(row,limit,upright)
-        if not dims:
-            return None
+        if not dims or not upright and not copy_layout(row,*dims):return None
         w,h = dims
-        if not upright and not copy_layout(row,w,h):
-            return None
         row["box"] = [0,0,w,h]
         layers.append(row)
+        metrics.append(type_pair.optics(face,weight,px,text))
         advance += (w if upright else h)+gap
         extent = max(extent,h if upright else w)
+    pair = type_pair.review(layers,metrics,0,hierarchy=True)
+    if not pair:return None
     advance -= gap
-    return layers, (advance,extent) if upright else (extent,advance),gap
-
-
-def position(shape, x, y, align, upright):
-    layers,(w,h),gap = shape
-    offset = 0
-    placed = []
-    for layer in layers:
-        _,_,p,q = layer["box"]
-        if upright:
-            box = [x+w-p-offset,y,p,q]
-            offset += p+gap
-        else:
-            box = [x+round((w-p)*align),y+offset,p,q]
-            offset += q+gap
-        placed.append(dict(layer,box=box,align=align))
-    return placed
+    return layers, (advance,extent) if upright else (extent,advance),gap,0,pair
 
 
 def areas(canvas_size, seg, scope, active):
@@ -160,122 +116,209 @@ def areas(canvas_size, seg, scope, active):
             yield region
 
 
-def rhythm(kit, role, metrics, local, at, read, fps, previous, upright):
-    room = at[1]-at[0]-read
-    if room<round(fps*.18) or metrics["large_changes"] or local["movement"]>.08:
-        return 0,0,"直切 · 变化大或阅读余量少"
+def entrance(kit,role,measures,signals,room,fps,previous):
+    if (room<round(fps*.18) or any(m["large_changes"] for m in measures)
+            or any(s["movement"]>.08 for s in signals)):
+        return 0
     limit = {"instruction":.18,"metric":.24,"caption":.14,"credit":.46,"lyric":.58}.get(role,.48)
-    if metrics["peak_delta"]>.055 or metrics["moving_share"]>.055:
+    if any(m["peak_delta"]>.055 or m["moving_share"]>.055 for m in measures):
         limit = min(limit,.12)
-    if previous and previous["role"]==role:
-        limit *= .65
-    budget = min(room,round(fps*min(limit,kit["motion"]["rise_s"])))
-    delay = round(budget*.37)
-    return budget-delay,delay,"分组淡入" if upright else "分组揭示"
+    if previous and previous["role"]==role:limit *= .65
+    return round(fps*min(limit,kit["motion"]["rise_s"]))
 
 
-def solve(project,seg,item,kit,copy,previous=None):
-    scope = item.get("typeset")
-    w,h,fps = project["canvas"]
+def fonts_for(copy,role,genre,strong,compact):
+    """A high-risk shot must be able to retreat to one real, fully covering family."""
+    chosen = [font_for(t,role,level!="lead",strong,genre,compact) for _,t,level in copy]
+    if not all(chosen):return
+    yield chosen
+    if len({f for f,_ in chosen})==1:return
+    for face in dict.fromkeys([chosen[0][0],"notosanssc"]):
+        lo,hi = typefaces.catalogue()[face]["weights"]
+        if strong and hi<500 or any(typefaces.missing(face,t) for _,t,_ in copy):continue
+        yield [(face,max(lo,min(hi,weight))) for _,weight in chosen]
+        return
+
+
+def prepare(project,shots,items,copy):
+    """A linked group is ONE event; reject it as a whole if no common placement is safe."""
+    canvas = project["canvas"]
+    w,h,fps = canvas
     unit = min(w,h)
-    at = scope["at"] if scope else [0,seg["frames"]]
+    seg = shots[0][1]
+    sid = seg["id"]
+    scope = items[sid].get("typeset")
     role,why = classify(scope["role"] if scope else "auto",copy[0][1],project["type"])
+    at = scope["at"] if scope else [0,seg["frames"]]
+    start = shots[0][0]+at[0]
+    last_offset,last = shots[-1]
+    end = last_offset+(items[last["id"]]["typeset"]["at"][1] if scope else last["frames"])
     read = reading_frames([t for _,t,_ in copy],fps)
-    state = dict(name="responsive",applied=False,role=role,classified_by=why,at=at,read_frames=read,
+    cue = dict(id=sid,at=[start,end],text=copy[0][1],role=role,first_window=at[1]-at[0],read_frames=read)
+    state = dict(name="responsive",applied=False,role=role,classified_by=why,read_frames=read,
                  mode="overlay" if scope else "exterior")
-    if at[1]-at[0]<read:
-        return [],dict(state,reason="完整阅读时间不足，不截字、不延长镜头")
-    field,metrics = picture_field.probe(project,seg,item,at,bool(scope))
-    state["picture"] = metrics
-    avoid = [r["box"] for r in seg.get("avoid",[]) if overlaps(at,r.get("at",[0,seg["frames"]]))]
-    cx,cy = metrics["centre"]
-    # Balance the visual mass without chasing it from frame to frame.
+    if end-start<read:
+        return cue,[],dict(state,reason="完整阅读时间不足，不截字、不延长镜头")
+    observed,avoid,measures = [],[],{}
+    spaces = None
+    for _,shot in shots:
+        name = shot["id"]
+        item = items[name]
+        auth = item.get("typeset")
+        span = auth["at"] if auth else [0,shot["frames"]]
+        field,metrics = picture_field.probe(project,shot,item,span,bool(auth))
+        observed.append((name,metrics["sample_frames"],field))
+        measures[name] = metrics
+        avoid.extend(r["box"] for r in shot.get("avoid",[]) if overlaps(span,r.get("at",[0,shot["frames"]])))
+        regions = list(areas(canvas,shot,auth,field.rect))
+        spaces = regions if spaces is None else [picture_field.intersection(a,b) for a in spaces for b in regions]
+    state["measures"] = measures
+    cx,cy = [sum(m["centre"][j] for m in measures.values())/len(shots) for j in (0,1)]
+    busy = any(m["peak_delta"]>.09 for m in measures.values())
     aim_x = .5+max(-.28,min(.28,(.5-cx)*1.3)) if scope else .5
     aim_y = {"credit":.79,"lyric":.76,"caption":.8,"instruction":.23}.get(role,.46)
-    aim_y = max(.18,min(.82,aim_y+(.5-cy)*.68))
+    target = [aim_x*w,max(.18,min(.82,aim_y+(.5-cy)*.68))*h]
     floor = max(24,round(unit*.029))
     nominal = round(unit*{"credit":.061,"caption":.056,"instruction":.078,
                           "lyric":.073,"metric":.123}.get(role,.105))
-    can_stack = (role in ("title","lyric","credit") and
-                 all(re.fullmatch(r"[\u3400-\u9fff ]{1,12}",t) for _,t,_ in copy))
-    best = None
-    rejected = dict(geometry=0,avoid=0,contrast=0,texture=0,glyph=0)
-    state["rejected"] = rejected
+    can_stack = role in ("title","lyric","credit") and all(
+        re.fullmatch(r"[\u3400-\u9fff ]{1,12}",t) for _,t,_ in copy)
+    profile = project.get("kit",{}).get("art_direction")
+    voices = []
+    if profile and role in ("title","credit","lyric"):
+        voices = [art_direction.voice(profile,t,"support" if level!="lead" else
+                                       ("body" if role=="credit" else "display")) for _,t,level in copy]
+        state["art_from"] = profile["origin"]
+        state["matched"] = bool(all(voices))
+    styled = bool(voices and all(voices))
+    if styled:
+        if profile["vertical"]>.62 and can_stack:target=[w*(.86 if cx<.5 else .14),h*.5]
+        nominal = round(unit*max(.052,min(.105,voices[0]["scale"])))
+    rejected = Counter(geometry=0,avoid=0,contrast=0,texture=0,glyph=0)
+    options = {}
+
+    def consider(shape,space,size,upright,scale,strong,compact,penalty=0.,inline=False,directed=False):
+        if not shape or any(a>b for a,b in zip(shape[1],space[2:])):
+            rejected["geometry"] += 1
+            return
+        pair = shape[-1]
+        if directed:
+            for row,voice in zip(shape[0],voices,strict=True):
+                row["finish"] = art_direction.finish(voice,profile)
+            if upright and shape[1][1]>.60*h:return
+        for box,signals,align,cost in visual_layout.search(shape,space,target,canvas,observed,avoid,
+                max(1,round(size*.4)),strong,end-start,rejected,busy=busy):
+            cost += ((1-scale)*.95+(.19 if compact else 0)+penalty
+                     +(.24 if not upright and shape[0][0]["box"][3]>size*1.5 else 0)
+                     +(.25 if upright and space[2]>=space[3]*.55 else 0))
+            form = "inline" if inline else "column" if upright else "line"
+            if styled and not inline:
+                cost += (0 if directed else 1.6)+(.80 if upright!=(profile["vertical"]>.62) else 0)
+            tag = form,align,pair["mixed"]
+            if tag in options and cost>=options[tag]["cost"]:continue
+            layers = visual_layout.place(shape,*box[:2],align,upright)
+            options[tag] = dict(cost=round(cost,5),form=form,box=box,align=align,pairing=pair,
+                                signals=signals,layers=layers,reinforced=strong,condensed=compact)
+
+    # An exact focus span or a script change may justify an inline hierarchy.
+    mixed = dict(id=sid,text=cue["text"],mood="quiet" if role in ("credit","lyric") else "story",energy=.4)
+    if scope and "focus" in scope:mixed["focus"] = scope["focus"]
+    mixed["parts"] = visual_text.parts(mixed)
+    if scope and len(copy)==1 and (mixed.get("focus") or mixed.get("script_runs") and role!="metric"):
+        palette = type_pair.system([mixed],"modern" if project["type"]=="commerce" else "auto")
+        for space in spaces:
+            for scale in (1,.84,.7):
+                size = round(nominal*scale)
+                shape = visual_layout.shape(mixed,palette,False,True,size,False,space[2],True)
+                if not shape or not shape[-1]["mixed"]:continue
+                for i,l in enumerate(shape[0]):l["name"] = "lead_"+str(i)
+                consider(visual_layout.inline(shape,size),space,size,False,scale,False,False,-.2,True)
+    if styled:
+        fonts = [(v["font"],v["weight"]) for v in voices]
+        for space in spaces:
+            for upright in ((False,True) if can_stack else (False,)):
+                for scale in (1,.87):
+                    size = round(nominal*scale)
+                    if min(space[2:])<floor:continue
+                    shape = group(copy,fonts,size,min(space[2],round(w*.78)),upright,floor)
+                    consider(shape,space,size,upright,scale,False,False,directed=True)
     for strong,compact in ((False,False),(True,False),(False,True)):
-        # Test condensed originals before sacrificing a line or lowering the reading floor.
-        if compact and (role not in ("title","metric") or best and best[0]<.2):
-            continue
-        fonts = [font_for(t,role,level!="lead",strong,project["type"],compact) for _,t,level in copy]
-        if not all(fonts):
-            rejected["glyph"] += 1
-            continue
-        for left,top,aw,ah in areas(project["canvas"],seg,scope,field.rect):
+        if compact and role not in ("title","metric"):continue
+        families = list(fonts_for(copy,role,project["type"],strong,compact))
+        if not families:rejected["glyph"]+=1
+        for space in spaces:
+            aw,ah = space[2:]
             if min(aw,ah)<floor:
-                rejected["geometry"] += 1
+                rejected["geometry"]+=1
                 continue
             for upright in ([False,True] if can_stack and not compact else [False]):
                 for scale in (1,.84,.7):
                     size = max(round(unit*.045),round(nominal*scale))
-                    shape = group(copy,fonts,size,min(aw,round(w*.78)),upright,floor)
-                    if not shape or shape[1][0]>aw or shape[1][1]>ah:
-                        rejected["geometry"] += 1
-                        continue
-                    gw,gh = shape[1]
-                    # Include an optical balance point, not just the corners and centre.
-                    def anchors(origin,room,extent,target):
-                        pos = (target-origin-extent/2)/max(1,room-extent)
-                        return sorted({0,.5,1,min(1,max(0,round(pos,3)))})
-                    for ax in anchors(left,aw,gw,aim_x*w):
-                        for ay in anchors(top,ah,gh,aim_y*h):
-                            x = left+round((aw-gw)*ax)
-                            y = top+round((ah-gh)*ay)
-                            rect = [x,y,gw,gh]
-                            if any(hits(rect,r) for r in avoid):
-                                rejected["avoid"] += 1
-                                continue
-                            signal = field.read(rect)
-                            if signal["contrast"]<4.5:
-                                rejected["contrast"] += 1
-                                continue
-                            if signal["texture"]>.21 or signal["movement"]>.19:
-                                rejected["texture"] += 1
-                                continue
-                            prefer_bold = (signal["contrast"]<7 or signal["texture"]>.05 or
-                                           signal["movement"]>.045 or metrics["peak_delta"]>.09)
-                            if not strong and prefer_bold:
-                                continue
-                            px,py = (x+gw/2)/w,(y+gh/2)/h
-                            align = 0 if ax<.35 else 1 if ax>.65 else .5
-                            cost = (abs(px-aim_x)*1.65+abs(py-aim_y)*1.5 + (1-scale)*.95
-                                    +(.19 if compact else 0)
-                                    +(.24 if not upright and shape[0][0]["box"][3]>size*1.5 else 0)
-                                    +signal["texture"]*4+signal["movement"]*3+1/signal["contrast"]
-                                    +(.25 if upright and aw>=ah*.55 else 0)
-                                    +(.23 if strong and not prefer_bold else 0))
-                            if previous and previous["role"]==role:
-                                cost += .14*(previous["align"]!=align)+.1*(previous["upright"]!=upright)
-                                cost += .09*(previous["hierarchy"][0]["font"]!=fonts[0][0])
-                            if best is None or cost<best[0]:
-                                best = cost,position(shape,x,y,align,upright),rect,signal,align,upright,strong,compact
-    if best is None:
-        return [],dict(state,reason="缺字、空间、避让或跨帧可读性不达标，保留原画")
-    _,layers,box,signal,align,upright,strong,compact = best
-    rise,delay,style = rhythm(kit,role,metrics,signal,at,read,fps,previous,upright)
-    for i,layer in enumerate(layers):
-        layer.update(at=[at[0]+(delay if i else 0),at[1]],rise=rise,color=signal["color"])
-    settle = max(l["at"][0]+l["rise"] for l in layers)
-    return layers,dict(state,applied=True,reason="在可用空间内平衡画面重心、避让与阅读时间",
-        box=box,signal=signal,align=align,upright=upright,reinforced=strong,condensed=compact,
-        rhythm=style,settled_by_frame=settle,hold_frames=at[1]-settle,
-        hierarchy=[dict(level=entry[2],**layer) for entry,layer in zip(copy,layers,strict=True)])
+                    for index,fonts in enumerate(families):
+                        shape = group(copy,fonts,size,min(aw,round(w*.78)),upright,floor)
+                        consider(shape,space,size,upright,scale,strong,compact,index*.13)
+    state.update(rejected=dict(rejected),candidates=len(options))
+    if not options:state["reason"] = "缺字、空间、避让或跨帧可读性不达标，保留原画"
+    return cue,sorted(options.values(),key=lambda c:c["cost"]),state
+
+
+def finish(project,shots,items,kit,copy,cue,choice,state,previous):
+    fps = project["canvas"][2]
+    measures = state.pop("measures",{})
+    rows = {seg["id"]:[] for _,seg in shots}
+    if choice:
+        a,b = cue["at"]
+        inline = choice["form"]=="inline"
+        cue["entrance"] = entrance(kit,cue["role"],measures.values(),choice["signals"].values(),
+                                   b-a-state["read_frames"],fps,previous)
+        cue["together"] = inline
+        visual_clock.timing(cue,choice,fps)
+        clock = cue["motion"]
+        for seg,layer in visual_clock.slices(cue,choice,shots):
+            layer["rise"] = clock["attack"] if len(shots)==1 else 0
+            rows[seg["id"]].append(layer)
+        state.update(applied=True,reason="平衡画面重心、避让与阅读时间",
+                     upright=choice["form"]=="column",hold_frames=clock["hold"],motion=clock,
+                     rhythm={"wipe":"分组揭示","fade":"分组淡入","cut":clock["basis"]}[clock["mode"]])
+        state.update({k:choice[k] for k in ("box","align","reinforced","condensed","pairing","form")})
+        if "art_from" in state:
+            state["art_applied"] = "finish" in choice["layers"][0]
+    for offset,seg in shots:
+        sid = seg["id"]
+        scope = items[sid].get("typeset")
+        layers = rows[sid]
+        info = dict(state,at=scope["at"] if scope else [0,seg["frames"]])
+        if scope and scope.get("focus"):
+            info["focus"] = dict(text=scope["focus"],applied=bool(choice and inline))
+        if measures:info["picture"] = measures[sid]
+        if choice:
+            levels = ["lead"]*len(layers) if inline else [entry[2] for entry in copy]
+            if inline and scope.get("focus"):levels[choice["pairing"]["lead"]] = "focus"
+            info.update(signal=choice["signals"][sid],settled_by_frame=max(info["at"][0],b-clock["hold"]-offset),
+                        hierarchy=[dict(level=k,**l) for k,l in zip(levels,layers,strict=True)])
+            if len(shots)>1:info["continuity"] = dict(shots=scope["carry"],window=cue["at"],offset=offset)
+        yield layers,info
+
+
+def solve(project,seg,item,kit,copy,previous=None):
+    shots,items = [(0,seg)],{seg["id"]:item}
+    cue,options,state = prepare(project,shots,items,copy)
+    choice = visual_layout.direct([cue],{cue["id"]:options},project["canvas"][2])[0]
+    return next(finish(project,shots,items,kit,copy,cue,choice,state,previous))
 
 
 def apply(project,items,kit):
     """Never implicitly authorize text on protected, hand-directed or evidence shots."""
     need(kit["staging"]==select(),"编排规则或字库清单已变，重新规划")
     decisions = project["staging_decisions"] = {}
-    previous = None
+    project["visual_engine"] = kit["staging"]["visual_engine"]
+    events,pools,requests = [],{},{}
+    offset = 0
+    timeline = []
     for seg in project["segments"]:
+        timeline.append((offset,seg))
+        offset += seg["frames"]
+    for i,(offset,seg) in enumerate(timeline):
         sid = seg["id"]
         item = items[sid]
         scope = item.get("typeset")
@@ -292,7 +335,7 @@ def apply(project,items,kit):
         elif (manual or seg.get("protect") or not title or "clean_layers" not in seg or
               any(l["kind"] not in ("chapter","reveal","end","type","metric","ruler") for l in graphics)):
             decisions[sid] = dict(name="responsive",applied=False,reason="保护、手动布局或未授权的原画段")
-            previous = None
+            events.append(dict(id=sid))
             continue
         else:
             seg["bg"] = kit["style"]["bg"]
@@ -302,15 +345,39 @@ def apply(project,items,kit):
                     copy.append(("index_"+sid,layer["number"]+"  "+layer["text"],"index"))
                 elif layer["kind"] in ("type","metric"):
                     copy.append((layer["name"],layer["text"],"support"))
-        layers,state = solve(project,seg,item,kit,copy,previous)
-        decisions[sid] = state
-        previous = state if layers else None
-        if scope:
-            item["layer_policy"] = dict(mode="overlay" if layers else "keep",scope=scope,
-                                        effects=[dict(effect="typeset",**l) for l in layers])
-        elif layers:
-            seg["layers"][1:] = layers
-        else:
-            # Never leave an empty graphic panel when all its text was rejected.
-            seg["layers"] = deepcopy(seg["clean_layers"])
+        chain = scope.get("carry",[sid]) if scope else [sid]
+        if chain[0]!=sid:continue
+        shots = timeline[i:i+len(chain)]
+        need([s["id"] for _,s in shots]==chain,"续显只允许相邻的已授权段")
+        cue,options,state = prepare(project,shots,items,copy)
+        events.append(cue)
+        pools[sid] = options
+        requests[sid] = shots,copy,state
+
+    previous = None
+    seen = Counter()
+    for event in events:
+        if "text" in event:
+            seen[event["text"]]+=1
+            event["occurrence"] = seen[event["text"]]
+    for event,choice in zip(events,visual_layout.direct(events,pools,project["canvas"][2]),strict=True):
+        if event["id"] not in requests:
+            previous = None
+            continue
+        shots,copy,state = requests[event["id"]]
+        output = finish(project,shots,items,kit,copy,event,choice,state,previous)
+        for (_,seg),(layers,info) in zip(shots,output,strict=True):
+            sid = seg["id"]
+            item = items[sid]
+            decisions[sid] = info
+            previous = info if layers else None
+            if item.get("typeset"):
+                if any("finish" in l for l in layers):
+                    item["typeset"]["ink"] = {l["name"]:l["finish"] for l in layers}
+                item["layer_policy"] = dict(mode="overlay" if layers else "keep",scope=item["typeset"],
+                                            effects=[dict(effect="typeset",**l) for l in layers])
+            elif layers:
+                seg["layers"][1:] = layers
+            else:
+                seg["layers"] = deepcopy(seg["clean_layers"])
     return project
