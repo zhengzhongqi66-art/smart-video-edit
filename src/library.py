@@ -72,7 +72,10 @@ def choose(kind,recipe=None,style=None,motion=None,staging=None):
     snapshot=dict(schema="kit/v1",recipe=name,type=kind,style_id=style,motion_id=motion,
                   style=book["styles"][style],motion=book["motions"][motion])
     if staging is not None:
-        if staging=="adaptive":
+        if staging=="responsive":
+            from components.responsive import select
+            snapshot["staging"]=select()
+        elif staging=="adaptive":
             from components.arrangement import select
             snapshot["staging"]=select()
         else:
@@ -124,6 +127,9 @@ def apply(project,kit,items):
          "库快照摘要或片型不符")
     style=valid("styles",kit["style"]);motion=valid("motions",kit["motion"])
     project["kit"]=deepcopy(kit)
+    if kit.get("staging",{}).get("name")=="responsive":
+        from components import responsive
+        return responsive.apply(project,items,kit)
     if kit.get("staging",{}).get("name")=="adaptive":
         from components import arrangement
         return arrangement.apply(project,items,kit)
@@ -200,7 +206,9 @@ def cli(argv):
     else:
         import motion
         from components.staging import SCORES
-        from components import arrangement
+        from components import arrangement, responsive
         from components.shotlib import catalog as shot_catalog, categories
-        result=dict(**catalog(),components=motion.KINDS,defaults=DEFAULTS,staging=dict(SCORES,adaptive=arrangement.select()["label"]),shot_categories=categories(),shots=shot_catalog())
+        result=dict(**catalog(),components=motion.KINDS,defaults=DEFAULTS,
+                    staging=dict(SCORES,adaptive=arrangement.select()["label"],responsive=responsive.select()["label"]),
+                    shot_categories=categories(),shots=shot_catalog())
     print(json.dumps(result,ensure_ascii=False))

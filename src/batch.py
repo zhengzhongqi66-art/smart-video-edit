@@ -52,7 +52,7 @@ def _discover(root,args):
         yield root,args.type,args.title or root.name
         return
     need(not any((args.title,args.product,args.assign,args.recipe,args.motion,args.style,args.reuse_shots,args.staging,
-                  args.overlay,args.keep,args.avoid_box)),
+                  args.overlay,args.keep,args.avoid_box,args.typeset)),
          "指定项目参数时需用 --type 处理单个目录，避免把同一文案套进整批")
     for group in sorted(root.iterdir()):
         kind=KINDS.get(group.name.casefold())
@@ -107,7 +107,7 @@ def _identity(job,kind,title,args):
     return data,source,ref,audio
 
 
-def _sections(brief):
+def _sections(brief,compiled=None):
     """Auto-recipes already choose complete, frame-aligned shots. No estimated durations."""
     fps=brief["canvas"][2]
     cursor=0
@@ -123,7 +123,15 @@ def _sections(brief):
         if "layer_policy" in shot:
             from components.layer_policy import report
             result[-1]["layer_policy"]=report(shot["layer_policy"],brief.get("clean",False))
-        if not adaptive and "staging" in kit:
+        if compiled is not None:
+            seg=compiled["segments"][i]
+            need(seg["id"]==shot["id"] and seg["frames"]==n,"排字与选镜段不一致")
+            result[-1]["staging"]=(dict(applied=False,reason="净版不编排") if brief.get("clean") else
+                                   compiled["staging_decisions"][shot["id"]])
+            if "layer_policy" in seg:
+                from components.layer_policy import report
+                result[-1]["layer_policy"]=report(seg["layer_policy"],brief.get("clean",False))
+        elif not adaptive and "staging" in kit:
             from components.staging import route
             result[-1]["staging"]=route(brief["kit"]["staging"],shot,n,fps,i,len(brief["shots"]),brief.get("clean"))
         cursor+=n
@@ -224,11 +232,13 @@ def _one(job,kind,title,args,expected=None,*,only=None,clean=False,inspect=False
     info=state/"state.json"
     need(info.resolve()==info,"批次记录重定向")
     sections=[]
+    layout_key=None
     def done(status,**result):
         body=dict(project=pid,type=kind,title=title,status=status,input_key=original_key,elapsed_s=round(time.monotonic()-start,4),
                   recipe=(data["recipe"] or {}).get("recipe"),runtime="local_rules",
                   shot_map=map_id,sections=[s for s in sections if only is None or s["id"]==only],
                   selection="cached" if status=="reused" else selection_mode,**result)
+        if layout_key:body["layout_key"]=layout_key
         save(state/("run-"+p.clock()+".json"),body)
         return body
 
@@ -264,6 +274,9 @@ def _one(job,kind,title,args,expected=None,*,only=None,clean=False,inspect=False
             if expected is not None and (args.preview or inspect):
                 need(map_id==expected["shot_map"],"已缓存版本与授权的选镜不符")
             prior=_preview(folder,v,only=only,clean=clean)
+            layout_key=old.get("layout_key")
+            if layout_key and expected is not None:
+                need(expected.get("layout_key")==layout_key,"缓存排字结果与原计划不符")
             need(prior["sha256"]==cached["sha256"],"旧输出摘要不一致，不冒充命中")
             if not ref:
                 # Use the verified version, never a mutable brief left beside the draft.
@@ -350,7 +363,14 @@ def _one(job,kind,title,args,expected=None,*,only=None,clean=False,inspect=False
             prepare(brief,data["layer_request"])
         brief["kit"]=data["recipe"]
         brief["shot_map"]=map_id
-        sections=_sections(dict(brief,clean=True) if clean else brief)
+        compiled=None
+        if brief["kit"].get("staging",{}).get("name")=="responsive":
+            import studio
+            compiled=studio.pack(index,source,brief)
+            layout_key=key(compiled["staging_decisions"])
+            if expected is not None and (args.preview or inspect):
+                need(expected.get("layout_key")==layout_key,"画面排字与原计划不符，重新规划")
+        sections=_sections(dict(brief,clean=True) if clean else brief,compiled)
         if only is not None:
             need(any(s["id"]==only for s in sections),"未找到规划中的指定段，不扩大到整片")
     save(state/"decisions.json",proposal["decisions"])
@@ -373,6 +393,7 @@ def _one(job,kind,title,args,expected=None,*,only=None,clean=False,inspect=False
                 save(folder/"project.json",q)
 
     def checkpoint():
+        if layout_key:old["layout_key"]=layout_key
         old.update(fingerprint=fingerprint,shot_map=map_id,draft_sha256=digest(folder/"project.json"),
                    locks_sha256=digest(folder/"sources.lock.json"))
         save(info,old)
@@ -386,6 +407,8 @@ def _one(job,kind,title,args,expected=None,*,only=None,clean=False,inspect=False
         import planning
         planning.prepare(folder,project,pitch,clean=clean)
     if not ref:
+        if layout_key:
+            need(key(project.get("staging_decisions"))==layout_key,"工作稿排字与预检不一致")
         if not clean and brief["kit"].get("staging",{}).get("name")=="adaptive":
             need(project.get("staging_decisions")=={r["id"]:r["staging"] for r in sections},
                  "标题编排与预检不一致，不试剪")
@@ -446,7 +469,10 @@ def parse(argv):
     parser.add_argument("root",type=Path)
     parser.add_argument("--type",choices=p.TYPES)
     for name in ("title","product","style","motion","recipe"):parser.add_argument("--"+name)
-    parser.add_argument("--staging",help="编排：adaptive、press、scope、folio、sequence，或用 / 自选开篇/过程/收尾")
+    parser.add_argument("--staging",help="编排：responsive、adaptive、press、scope、folio、sequence，或用 / 自选开篇/过程/收尾")
+    parser.add_argument("--typeset",action="append",nargs=7,default=[],
+                        metavar=("SEG","ROLE","START","END","BOX","TITLE","DETAIL"),
+                        help="responsive 原画排字；段内起止秒，区域 full 或 x,y,w,h，无副文案用 -")
     parser.add_argument("--keep",action="append",default=[],metavar="SEG",help="指定原画段，不加包装")
     parser.add_argument("--overlay",action="append",default=[],metavar="SEG:EFFECT[:START:END[:BOX[:TEXT]]]",
                         help="原画叠加；时间用段内秒数，区域为输出像素 x,y,w,h")
