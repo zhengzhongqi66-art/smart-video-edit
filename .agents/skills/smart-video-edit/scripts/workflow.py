@@ -205,6 +205,18 @@ def lookup(action, query):
 def cli(argv):
     need(p.ROOT == ROOT and HERE.relative_to(ROOT).as_posix() ==
          ".agents/skills/smart-video-edit/scripts/workflow.py", "只能使用同一项目内的执行器与技能")
+    if argv[:1] == ["mv"]:
+        from components.mv import cli as mv_cli
+        return mv_cli(argv[1:])
+    if argv[:1]==["plan"] and ("--type=mv" in argv or
+            any(argv[i:i+2]==["--type","mv"] for i in range(len(argv)))):
+        from components.mv import cli as mv_cli
+        args = list(argv)
+        if "--type=mv" in args:args.remove("--type=mv")
+        else:
+            i = args.index("--type")
+            del args[i:i+2]
+        return mv_cli(args)
     if argv[:1] == ["shots"]:
         from components.shotlib import cli as shots_cli
         return shots_cli(argv[1:])
