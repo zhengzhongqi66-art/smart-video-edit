@@ -84,6 +84,13 @@ __pycache__/
 !/scripts/*.py
 !/showcase/
 /showcase/*
+!/showcase/buxurang-opening.mp4
+!/showcase/buxurang-ink.gif
+!/showcase/street-original.mp4
+!/showcase/street-knit.mp4
+!/showcase/street-comedy.mp4
+!/showcase/street-compare.gif
+!/showcase/orbital-eye.gif
 !/showcase/redline.mp4
 !/showcase/redline.jpg
 !/showcase/amber.mp4
