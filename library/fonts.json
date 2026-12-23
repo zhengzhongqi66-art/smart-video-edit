@@ -2490,5 +2490,187 @@
       "total": 51
     },
     "optional": true
+  },
+  "wenkai-medium": {
+    "name": "霞鹜文楷 Medium",
+    "style": "圆转中楷 · 题签与叙事",
+    "family": "LXGW WenKai",
+    "version": "Version 1.530; October 18, 2026",
+    "file": "LXGWWenKai-Medium.ttf",
+    "sha256": "f4b8a34d1f838fe411540cb7c97b1c384ac9738a876c4104500bc42508b2312a",
+    "source": "https://github.com/lxgw/LxgwWenKai/releases/download/v1.530/LXGWWenKai-Medium.ttf",
+    "license": "OFL-1.1",
+    "license_source": "https://raw.githubusercontent.com/lxgw/LxgwWenKai/main/OFL.txt",
+    "license_sha256": "1a25e35da1031c6c3436fde545bb9cb5aca954e9873afe510c834b8b79bd21a0",
+    "script": "sc",
+    "category": "handwriting",
+    "weights": [
+      500,
+      500
+    ],
+    "roles": [
+      "body",
+      "lyric",
+      "caption",
+      "credit",
+      "title"
+    ],
+    "optional": true
+  },
+  "wenkai-gb-light": {
+    "name": "霞鹜文楷 GB Light",
+    "style": "国标轻楷 · 留白与弱声部",
+    "family": "LXGW WenKai GB",
+    "version": "Version 1.530; October 18, 2026",
+    "file": "LXGWWenKaiGB-Light.ttf",
+    "sha256": "cb103ddeb565682569cf429c35d4b61536b40a0c9c903a48d178b87ea7847310",
+    "source": "https://github.com/lxgw/LxgwWenkaiGB/releases/download/v1.530/LXGWWenKaiGB-Light.ttf",
+    "license": "OFL-1.1",
+    "license_source": "https://raw.githubusercontent.com/lxgw/LxgwWenKaiGB/main/OFL.txt",
+    "license_sha256": "a8aa32c38a3402ba4e40fb6d39c913300dd4a0336290dce5c14e3a2f9308d092",
+    "script": "sc",
+    "category": "handwriting",
+    "weights": [
+      300,
+      300
+    ],
+    "roles": [
+      "body",
+      "lyric",
+      "caption",
+      "credit",
+      "title"
+    ],
+    "optional": true
+  },
+  "wenkai-gb": {
+    "name": "霞鹜文楷 GB",
+    "style": "国标文楷 · 正文与旁白",
+    "family": "LXGW WenKai GB",
+    "version": "Version 1.530; October 18, 2026",
+    "file": "LXGWWenKaiGB-Regular.ttf",
+    "sha256": "5561d48097d92e5ab99fe7b1459d381bbcdff533bfc479207b089c6860c3990e",
+    "source": "https://github.com/lxgw/LxgwWenkaiGB/releases/download/v1.530/LXGWWenKaiGB-Regular.ttf",
+    "license": "OFL-1.1",
+    "license_source": "https://raw.githubusercontent.com/lxgw/LxgwWenKaiGB/main/OFL.txt",
+    "license_sha256": "a8aa32c38a3402ba4e40fb6d39c913300dd4a0336290dce5c14e3a2f9308d092",
+    "script": "sc",
+    "category": "handwriting",
+    "weights": [
+      400,
+      400
+    ],
+    "roles": [
+      "body",
+      "lyric",
+      "caption",
+      "credit",
+      "title"
+    ],
+    "optional": true
+  },
+  "wenkai-gb-medium": {
+    "name": "霞鹜文楷 GB Medium",
+    "style": "国标中楷 · 正文与强句",
+    "family": "LXGW WenKai GB",
+    "version": "Version 1.530; October 18, 2026",
+    "file": "LXGWWenKaiGB-Medium.ttf",
+    "sha256": "6d30174e433f33c582f6dc2e221aea0d53ca70f2f6ee12929bb60577bb24cc73",
+    "source": "https://github.com/lxgw/LxgwWenkaiGB/releases/download/v1.530/LXGWWenKaiGB-Medium.ttf",
+    "license": "OFL-1.1",
+    "license_source": "https://raw.githubusercontent.com/lxgw/LxgwWenKaiGB/main/OFL.txt",
+    "license_sha256": "a8aa32c38a3402ba4e40fb6d39c913300dd4a0336290dce5c14e3a2f9308d092",
+    "script": "sc",
+    "category": "handwriting",
+    "weights": [
+      500,
+      500
+    ],
+    "roles": [
+      "body",
+      "lyric",
+      "caption",
+      "credit",
+      "title"
+    ],
+    "optional": true
+  },
+  "yozai-regular": {
+    "name": "悠哉 Regular",
+    "style": "连贯手写 · 对话与回应",
+    "family": "Yozai",
+    "version": "Version 0.868;September 12, 2025",
+    "file": "Yozai-Regular.ttf",
+    "sha256": "25071998a0fe6a72f54c235e714986d259633e5ff670b1a2b5e264387f3316ac",
+    "source": "https://github.com/lxgw/yozai-font/releases/download/v0.868/Yozai-Regular.ttf",
+    "license": "OFL-1.1",
+    "license_source": "https://raw.githubusercontent.com/lxgw/yozai-font/master/OFL.txt",
+    "license_sha256": "86b3a0b5162848503241d80ea9a309a6459690ba7dc547940758a6a689a53b02",
+    "script": "sc",
+    "category": "handwriting",
+    "weights": [
+      400,
+      400
+    ],
+    "roles": [
+      "body",
+      "lyric",
+      "caption",
+      "credit",
+      "title"
+    ],
+    "optional": true
+  },
+  "yozai-medium": {
+    "name": "悠哉 Medium",
+    "style": "随性手写 · 强句与标题",
+    "family": "Yozai",
+    "version": "Version 0.868;September 12, 2025",
+    "file": "Yozai-Medium.ttf",
+    "sha256": "05f50f252b45197d0d6148a4abc3e37c7cd4cfdf03c955b57c25d53d924f835f",
+    "source": "https://github.com/lxgw/yozai-font/releases/download/v0.868/Yozai-Medium.ttf",
+    "license": "OFL-1.1",
+    "license_source": "https://raw.githubusercontent.com/lxgw/yozai-font/master/OFL.txt",
+    "license_sha256": "86b3a0b5162848503241d80ea9a309a6459690ba7dc547940758a6a689a53b02",
+    "script": "sc",
+    "category": "handwriting",
+    "weights": [
+      500,
+      500
+    ],
+    "roles": [
+      "body",
+      "lyric",
+      "caption",
+      "credit",
+      "title"
+    ],
+    "optional": true
+  },
+  "wenkai-screen": {
+    "name": "霞鹜文楷屏幕版",
+    "style": "清晰增重 · 小字与说明",
+    "family": "LXGW WenKai Screen",
+    "version": "Version 1.530;October 19,2026",
+    "file": "LXGWWenKaiScreen.ttf",
+    "sha256": "abd13364163e3cd84372b333f2fdcee9efb848634668f1c0ce5788dcd059ee61",
+    "source": "https://github.com/lxgw/LxgwWenKai-Screen/releases/download/v1.530/LXGWWenKaiScreen.ttf",
+    "license": "OFL-1.1",
+    "license_source": "https://raw.githubusercontent.com/lxgw/LxgwWenKai-Screen/main/OFL.txt",
+    "license_sha256": "ba38832f9d7e0ad601a1ab90d58f251ba957532885ef80dca050a611962fd8b6",
+    "script": "sc",
+    "category": "handwriting",
+    "weights": [
+      400,
+      400
+    ],
+    "roles": [
+      "body",
+      "lyric",
+      "caption",
+      "credit",
+      "title"
+    ],
+    "optional": true
   }
 }

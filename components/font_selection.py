@@ -12,7 +12,8 @@ TYPES = {"sans": "无衬线", "serif": "衬线", "handwriting": "手写", "displ
 
 
 def select(text, *, script=None, category=None, role=None, faces=None, weight=None,
-           thin=False, top=None, size=52, box=None, vertical=False, tracking=0):
+           thin=False, top=None, size=52, box=None, vertical=False, tracking=0,
+           prefer=None, pair_with=None, relation="echo", strict_role=False):
     from . import canvas
     if not (0 < len(text) <= 100 and text.strip() and text.isprintable()):
         raise ValueError("请输入 1–100 个可见字符")
@@ -25,19 +26,22 @@ def select(text, *, script=None, category=None, role=None, faces=None, weight=No
     if weight is not None and (thin or not 1 <= weight <= 1000):
         raise ValueError("指定真实字重 1–1000，不能与细体筛选混用")
     library = tf.catalogue()
+    if strict_role and not role:raise ValueError("严格用途须明确指定用途")
+    if role and role not in ROLES:raise ValueError("未知文字用途")
+    if relation not in ("echo","contrast") or (relation=="contrast" and not pair_with):
+        raise ValueError("对比搭配须指定主字")
     if faces and set(faces) - library.keys():
         raise ValueError("未知字体 ID：" + ", ".join(sorted(set(faces) - library.keys())))
     rows, excluded = [], {}
     for face in dict.fromkeys(faces or library):
         item = library[face]
-        if not faces and not tf.configured(face):
-            continue
+        if not faces and not tf.configured(face):continue
         rank = item.get("ranking")
         if script == "zh" and item["script"] not in ("sc","tc","hk"):
             continue
         if script not in (None, "zh", item["script"]) or category not in (None, item["category"]):
             continue
-        if role and role not in item["roles"]:
+        if strict_role and role not in item["roles"]:
             continue
         if top and (not rank or rank["rank"] > top):
             continue
@@ -76,6 +80,8 @@ def select(text, *, script=None, category=None, role=None, faces=None, weight=No
     if not faces:
         rows.sort(key=lambda x:(list(SUBSETS).index(x["script"]), list(TYPES).index(x["category"]),
                                 (x["ranking"] or {}).get("rank", 10**6),x["id"]))
+    from .font_affinity import rank
+    rank(rows,text,prefer,role,pair_with,relation)
     return dict(text=text, vertical=vertical, available=rows, excluded=excluded)
 
 
@@ -164,7 +170,11 @@ def cli(args):
     p.add_argument("--text",default="等你下课")
     p.add_argument("--script",choices=[*SUBSETS,"zh"])
     p.add_argument("--category",choices=list(CATEGORIES.values()))
-    p.add_argument("--role",choices=ROLES)
+    p.add_argument("--role",choices=ROLES,help="优先推荐用途，不排除其他字体")
+    p.add_argument("--strict-role",action="store_true",help="仅在明确要求时严格限制原清单角色")
+    p.add_argument("--prefer",action="append",help="气质、用途或笔形；可重复或逗号分隔，只调排序")
+    p.add_argument("--pair-with",help="主字 ID；评估当前文案的可用搭配")
+    p.add_argument("--relation",choices=("echo","contrast"),default="echo")
     p.add_argument("--face",dest="faces",action="append",help="指定一个清单 ID，可重复")
     p.add_argument("--size",type=int,default=52)
     p.add_argument("--box",nargs=2,type=int,metavar=("WIDTH","HEIGHT"),help="原字号单行或单列可用像素")
@@ -185,7 +195,7 @@ def cli(args):
     else:
         for row in report["available"]:
             print(row["id"],row["name"],row["style"],group_label(row),row["license"],
-                  f'W{row["weight"]}',"覆盖完整")
+                  f'W{row["weight"]}',"覆盖完整", " ".join(row["affinity"]["matched"]))
         for face,reason in report["excluded"].items():
             print(face,reason)
         for path in report["sheets"]:

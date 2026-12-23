@@ -35,6 +35,7 @@
 /library/*
 !/library/styles.json
 !/library/fonts.json
+!/library/font-facets.json
 !/library/fonts/
 /library/fonts/*
 !/library/fonts/*/
