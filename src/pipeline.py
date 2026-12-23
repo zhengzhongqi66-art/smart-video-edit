@@ -141,6 +141,9 @@ def validate(seg,canvas,assets):
         if kind=="lightfield":
             from components.lightfield import validate_tracks
             validate_tracks(L,b-a)
+        if kind=="column":
+            from components.vertical import validate as validate_column
+            validate_column(L,b-a)
         if kind in ("reveal","type","chapter","metric","end"):
             need(isinstance(L.get("text"),str) and 0<len(L["text"])<=100 and p>12,"请填写单行短文案")
         if "src" not in L:continue
@@ -279,6 +282,8 @@ def plan(folder,project,clean=False,only=None,*,snapshot_locks=None):
             if any("font" in l for l in s["layers"]):
                 from components.typefaces import fingerprints
                 deps["$fonts"]=[digest(ROOT/"components/typefaces.py"),fingerprints(s["layers"])]
+            if any(l["kind"]=="column" for l in s["layers"]):
+                deps["$column"]=digest(ROOT/"components/vertical.py")
             if any("time_map" in l for l in s["layers"]):
                 deps["$clock"]=[digest(ROOT/"components/drivers.py"),digest(ROOT/"components/scene.py")]
             if "scene" in s:
@@ -405,6 +410,9 @@ def render(folder,project,clean=False,only=None):
               source=row["key"],encoded_frames=0 if hit else count,rendered_frames=0 if hit else count)
         summary.append(dict(id=s["id"],label=s.get("label",s["id"]),frames=count,offset=row["offset"]-rows[0]["offset"],
             reused=hit,source=row["key"],markers=s.get("markers",[]),protect=s.get("protect",False)))
+        if any("font" in l for l in s["layers"]):
+            from components.typefaces import evidence
+            summary[-1]["typography"]=[evidence(l,count) for l in s["layers"] if "font" in l]
         print(s["id"],"复用" if hit else "新绘",count,"帧",flush=True)
     if audio:
         when=time.monotonic()

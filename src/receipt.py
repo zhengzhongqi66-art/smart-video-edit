@@ -15,8 +15,11 @@ def timeline_position(result,seconds):
     for seg in result["segments"]:
         k=frame-seg["offset"]
         if 0<=k<seg["frames"]:
-            return dict(segment=seg["id"],label=seg["label"],frame=frame,segment_frame=k,
-                        protect=seg.get("protect",False))
+            pos=dict(segment=seg["id"],label=seg["label"],frame=frame,segment_frame=k,
+                     protect=seg.get("protect",False))
+            if "typography" in seg:
+                pos["typography"]=[t for t in seg["typography"] if t["at"][0]<=k<t["at"][1]]
+            return pos
     raise ValueError("该时间没有对应段")
 
 def _segment_windows(result, timeline, windows):
