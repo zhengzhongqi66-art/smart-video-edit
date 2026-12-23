@@ -12,12 +12,16 @@ KINDS = ("focus", "orbit", "label") + LIGHTS
 
 def request(args):
     """Freeze the exact scope, not an account-wide permission or a rendering grant."""
-    if not (args.overlay or args.keep or args.avoid_box):
+    typeset=getattr(args,"typeset",[])
+    if not (args.overlay or args.keep or args.avoid_box or typeset):
         return None
     need(args.type, "指定叠加或原样段时须使用单项目")
     need(len(args.keep)==len(set(args.keep)), "原样段重复")
     recipe=dict(keep=[ident(s) for s in args.keep], overlay=args.overlay, avoid=args.avoid_box,
                 compiler=digest(Path(__file__)))
+    if typeset:
+        need(args.staging=="responsive","指定智能排字须选择 responsive 编排")
+        recipe["typeset"]=typeset
     if any(r.partition(":")[2].partition(":")[0] in LIGHTS for r in args.overlay):
         from motion import KINDS as available
         need("lightfield" in available, "本工作区没有场内光效组件，不能替换成其他效果")
@@ -109,13 +113,27 @@ def prepare(brief,request):
         need(spec not in policy["effects"],"不能重复叠加同一效果")
         effect(spec,len(policy["effects"]),canvas,n)
         policy["effects"].append(spec)
+    for sid,role,start,end,box,title,detail in request.get("typeset",[]):
+        from components.responsive import ROLES
+        from storyboard import check_copy
+        s=shot(sid)
+        need("typeset" not in s and "layer_policy" not in s,"同一段不混用排字、指定效果或原样")
+        need(role in ROLES and title!="-","请确认文字用途和主文案")
+        detail="" if detail=="-" else detail
+        for text in ([title,detail] if detail else [title]):
+            need(text==text.strip() and text.isprintable() and 1<=len(text)<=100,"排字须为 1–100 个可见字符")
+            check_copy(dict(text=text,claims=s.get("claims",[])),brief.get("product"),sid)
+        at=[frame(float(k),fps) for k in (start,end)]
+        frame_span(at,round((s["range"][1]-s["range"][0])*fps))
+        s.update(protect=True,layout="full",typeset=dict(at=at,box=region(box,canvas),role=role,
+                                                       title=title,detail=detail))
     for s in by_id.values():
         if "layer_policy" in s:
             s["protect"]=True
             s["layout"]="full"
             check_avoid(s,round((s["range"][1]-s["range"][0])*fps))
         if s["id"] in avoided:
-            need(s.get("layer_policy",{}).get("mode")=="overlay","避让区须对应本次明确指定的叠加段")
+            need("typeset" in s or s.get("layer_policy",{}).get("mode")=="overlay","避让区须对应本次明确指定的叠加段")
 
 
 def check_avoid(seg,n):
@@ -129,7 +147,41 @@ def layers(policy,canvas,n):
     effects=policy["effects"]
     need(type(effects) is list and policy["mode"]==("overlay" if effects else "keep"),
          "叠加策略与效果清单不符")
+    if "scope" in policy:
+        return typeset_layers(policy,canvas,n)
     return [effect(spec,j,canvas,n) for j,spec in enumerate(effects)]
+
+
+def typeset_layers(policy,canvas,n):
+    """Replay a bounded text group only. No motion paths, arbitrary effects or extra copy."""
+    from components.picture_field import intersection
+    from components.vertical import validate as check_column
+    from motion import copy_layout
+    scope=policy["scope"]
+    a,b=frame_span(scope["at"],n)
+    need(intersection(scope["box"],[0,0,*canvas[:2]])==scope["box"],"排字授权越界")
+    expected=[("lead",scope["title"])]
+    if scope["detail"]:expected.append(("support",scope["detail"]))
+    rows=[]
+    if not policy["effects"]:return rows
+    need(len(policy["effects"])==len(expected),"排字文案不完整")
+    for spec,(name,text) in zip(policy["effects"],expected,strict=True):
+        fields={"effect","kind","name","text","at","box","font","weight","size","color","rise","align"}
+        column=spec["kind"]=="column"
+        fields.add("tracking" if column else "min_size")
+        need(set(spec)==fields and spec["effect"]=="typeset" and spec["kind"] in ("column","reveal")
+             and spec["name"]==name and spec["text"]==text,"排字类型或文案与授权不符")
+        start,end=frame_span(spec["at"],n)
+        box=spec["box"]
+        need(a<=start<end<=b and type(spec["rise"]) is int and 0<=spec["rise"]<end-start
+             and 0<=spec["align"]<=1 and spec["color"] in ("#ffffff","#000000")
+             and min(box[2:])>0 and intersection(box,scope["box"])==box
+             and not any(hits(box,l["box"]) for l in rows),"排字越界或相互遮挡")
+        layer={k:v for k,v in spec.items() if k!="effect"}
+        if column:check_column(layer,end-start)
+        else:need(layer["size"]==layer["min_size"] and copy_layout(layer,*box[2:]),"排字尺寸异常")
+        rows.append(layer)
+    return rows
 
 
 def install(project,items):
@@ -157,4 +209,5 @@ def validate(seg,canvas):
 def report(policy,clean=False):
     return dict(mode="clean" if clean else policy["mode"],effects=[] if clean else policy["effects"],
                 picture_fixed=True,reason="净版不叠加" if clean else
-                ("保留底片，仅叠加指定效果" if policy["effects"] else "本段明确要求原样"))
+                ("保留底片，仅叠加指定效果" if policy["effects"] else
+                 "未找到安全排字方案，保留原画" if "scope" in policy else "本段明确要求原样"))
