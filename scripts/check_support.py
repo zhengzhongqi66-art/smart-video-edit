@@ -53,6 +53,8 @@ def main():
         specs = json.loads((library/"fonts.json").read_text("utf8"))
         for face, info in specs.items():
             folder = library/"fonts"/face
+            if info.get("optional") and not folder.exists():
+                continue
             for name, key in ((info["file"],"sha256"), ("OFL.txt","license_sha256")):
                 path=folder/name
                 record(face+"/"+name, path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest()==info[key],name)
