@@ -62,8 +62,8 @@ def doctor():
     check("packages", packages)
     check("font", lambda: p.FONT.is_file())
     def verify_fonts():
-        from components.typefaces import catalogue, checked
-        return {face:len(checked(face)) for face in catalogue()}
+        from components.typefaces import catalogue, checked, configured
+        return {face:len(checked(face)) for face in catalogue() if configured(face)}
     check("fonts", verify_fonts)
     check("ffmpeg", lambda: tool("ffmpeg", "-version").splitlines()[0])
     check("ffprobe", lambda: tool("ffprobe", "-version").splitlines()[0])
@@ -156,6 +156,8 @@ def _freeze(options, result):
         members[job["task_key"]] = dict(project=job.get("project"), input_key=job.get("input_key"),
             shot_map=job.get("shot_map"), ready=job["status"] in ("planned", "preview", "reused"),
             question=job["status"] == "needs_judgment")
+        if "layout_key" in job:
+            members[job["task_key"]]["layout_key"] = job["layout_key"]
     data = dict(skill=SKILL, engine=batch.REVISION, options=options, members=members)
     token = key(data)[:32]
     path = _ticket(token)
