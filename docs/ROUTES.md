@@ -59,7 +59,9 @@
 
 > “歌名从粒子里聚出来，后面跟着鼓点亮。不要自动调色。”
 
-先用 `fonts` 把实际歌名排成字样，对比字形和缺字。再分清动画由什么驱动：
+先用 `fonts` 把实际歌名排成字样，对比字形和缺字。想让文字避开人物或按钮时，标明不能挡的范围，先看[按画面留白排字](LIBRARY.md#按画面留白排字)的候选位置和阅读时间。位置不够时保留画面，再考虑换文案或时段。
+
+再分清动画由什么驱动：
 
 - **字形和路径**：`flow title` 让粒子沿文字轮廓聚拢；`flow trail` 让引导线沿指定路径显现。路径不会自己跟住移动的手，需要跟踪时另指定初始区域。
 - **声音强弱**：`skill drive` 可以让图形随低、中、高频能量变化。要的是鼓点亮光，通常用这一类，无需曲谱；它不识别歌词。
@@ -92,7 +94,7 @@
 
 ## 完整路由表
 
-以下 **42 条**是技能可查询的任务索引，不是需要逐条执行的步骤。可直接问“查一下粒子聚字走哪个入口”。维护者可用 `director.cmd skill routes 粒子聚字` 查询，结果只读；查文件含义用 `director.cmd skill data timeline`。
+以下 **43 条**是技能可查询的任务索引，不是需要逐条执行的步骤。可直接问“查一下粒子聚字走哪个入口”。维护者可用 `director.cmd skill routes 粒子聚字` 查询，结果只读；查文件含义用 `director.cmd skill data timeline`。
 
 入口省略 `director.cmd`。`P` 是项目 ID，`V` 是实际观看的版本，`T` 是任务号，`S` 是段 ID。实现文件未标目录时位于 [src](../src/)，`workflow.py` 位于[技能脚本目录](../.agents/skills/smart-video-edit/scripts/workflow.py)。
 
@@ -118,7 +120,8 @@
 | 对标结构复用、换商品只借节奏 | pool pattern 结构ID | components/pool_cli.py | 仅保留角色、帧长、画布。先核对节奏，不取原商品文案、画面和音轨；同源复剪仍走 match |
 | 一批素材多版混剪、全局去重 | pool plan 库ID 结构ID --count 版数 --alternatives 数量 | components/shotpool.py → components/sequence_guard.py | --prior 避让同库计划；--against P V 避让指定成片；按角色和全片评估画面，规划不出片 |
 | 已审分配表选一版建档 | pool build 库ID 分配号 版次 --project 新ID --approved-sources | components/pool_cli.py | 另核实商品、声音，--reuse 只复用同库已校验的渲染段；不直接试剪 |
-| 字体选择、动态歌词、缺字 | fonts --text 文案 --specimen | components/typefaces.py | 本地字样，文字层 font 填字体 ID；不下载、不试剪 |
+| 字体选择、动态歌词、缺字、字重、直排 | fonts --text 文案 --specimen | components/font_selection.py → components/vertical.py | 按实际文案核对覆盖、字重和文字框；只出字样，不下载、不试剪 |
+| 智能排字、按画面留白避让、指定段排版 | skill plan 目录 --type intro --staging responsive | components/picture_field.py → components/responsive.py | 单项目规划，原画叠字另指定 --typeset；查排字依据和跳过原因，不直接出片 |
 | 查镜头和风格 | skill shots --query 关键词 | components/shotlib.py | 检索 150 个镜头；风格、配方另用 library |
 | 代码动画与包装 | skill scene | components/scene_preset.py → components/scene.py | 列出可用属性，指定新项目才建档，默认不渲染 |
 | 跟踪、音频、变速和图表 | skill drive --help | components/drive_preset.py → components/drivers.py | clip 用授权素材；chart 用 CSV 或两条回执；demo 生成样例 |

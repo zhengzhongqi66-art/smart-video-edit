@@ -66,6 +66,7 @@
 | kind | 用法 |
 |---|---|
 | media | src 取素材，start 是入点秒，speed 是倍速；still 指定截帧秒。fit:"contain" 完整放入，默认等比填满。crop:[x,y,w,h] 或 path:[[源秒,x,y,w,h],...]；enter、exit 分别配 rise、fall；zoom、anchor、radius、blur 控制运镜、锚点、圆角和背景 |
+| column | 通用直排字。用 [fonts 选字](LIBRARY.md#项目字体库)核对实际文案、字重、字距和单列框；停顿用空格，offsets 按非空格字符错位，color_keys 按层内帧切换墨色。不自动识别底色 |
 | reveal / type | text、size、weight、color、align 和 rise。逐字入场或模拟输入。给需要经常改的标题加唯一 name，供 revise --text 使用 |
 | metric | 数字和单位错峰上移，显示已确认文本，不自动编造数字 |
 | chapter / end | 章节编号与展开线、片尾收束。使用 number 和 text，片尾可设 align:0.5 |

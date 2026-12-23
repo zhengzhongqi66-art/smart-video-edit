@@ -17,7 +17,7 @@
 | .local/shot-pools/lessons/ | 本库经验卡：范围、方法、证据、边界 | pool lesson / recall | 仅本机只作数据。不得把原文、脚本、用户素材、测试输出或真实路径加入通用发布包 |
 | work/flow-cache/ | 源摘要、范围、算法版本绑定的音频特征；另按谱源、轨道、反复顺序缓存同步 ID | flow align | 本地私有；同步 ID 不含使用许可。项目保存段内事件，改外观不重跑分析 |
 | references/ID/index.json | 参考片索引与分组 | index | 同目录反推与创作.md 辅助分析；不代表获得入片授权 |
-| .local/skill/tickets/T.json | 任务选项、工程成员、输入指纹 | skill plan / resume | 内容绑定的任务票据，不保存试剪授权 |
+| .local/skill/tickets/T.json | 任务选项、工程成员、输入指纹、智能排字的 layout_key | skill plan / resume | 内容绑定的任务票据，不保存试剪授权 |
 | .local/batches/P/ | inventory.json、decision.json、selection.json、state.json 及运行记录 | batch / skill answer | 含本机路径和选镜依据，不作公共素材 |
 | .local/pitches/P/编号/pitch.json | 策划、证据和时间窗 | pitch | 教学按实录核对，变更后重新规划 |
 | @/project.json | 当前可编辑工作稿 | 建档、修改或重连 | 不用于还原已经交付的旧版 |
@@ -27,7 +27,7 @@
 | V/timeline.json | sections、sources、markers、global_offset、fps | editclock.py | 所看片段到全片和源片的时钟映射 |
 | V/smoothness.json | 解码帧数、受检镜头、补帧方式与疑似卡顿位置 | smoothness.py | 只对应本版成片；静帧和刻意闪切需人工区分。旧版可能没有此文件 |
 | V/movie.mp4 与 V/captions.srt | 成片及可选外置字幕 | render | 有字幕提示才有 SRT，不默认烧入底片 |
-| V/result.json | version、parent、variant、only、run_id、sha256、sidecars、audio_cache | render | 记录完成结果；有文件不等于验收或人审通过 |
+| V/result.json | version、parent、variant、only、run_id、sha256、sidecars、audio_cache、指定字体层的 segments[].typography | render | 记录完成结果；有文件不等于验收或人审通过 |
 | .local/skill/changes/编号/ | request.json、completed.json、comparison.json 等 | skill change / preview-change | 修订与比较绑定具体父版，不能对任意版本重放 |
 | @/review/events.json | 审片事件与意见 | review | 只记录明确反馈，技术核验不能代签 |
 | @/review/comparisons/ | 新旧差异片与时钟信息 | review diff | 片内秒数先用 clip_ref 转回对应版本 |

@@ -16,9 +16,28 @@
 
 ## 项目字体库
 
-对话中点名字体即可。内部用 `director.cmd fonts --text "实际文案" --specimen` 检查覆盖并在 work/typeproofs 创建字样对照（不加 --specimen 则只读）。候选全缺字时不输出字样。按实际文案挑选，特别注意简繁、标点与生僻字。只从本地读取，不安装或联网。
+> “用‘落日归舟’对比两种中文标题，再试试窄边直排。先看字样，不出片。”
 
-普通 reveal、type、metric、chapter、end 图层支持 `"font":"longcang"`，可叠加 scene 的逐字效果。固定字重按字体原貌，不应用合成粗体；chapter 编号保留模板字。省略 font 优先使用系统 Noto Sans SC，可变字体缺失时使用随包版。motif、预制镜头与已转轮廓的 SVG 不能直接换字。SRT 仅承载文本和时码。
+**先看字，再定位置。** 下载仓库即可用 8 款字体。清单共登记 87 份原件（86 个家族），其中 79 份标为 `optional`，只记录来源和校验信息，不随仓库分发。下表从 `notoserifsc` 起是扩展示例。未配置的扩展不参与自动选字；点名指定时若缺文件、缺字或摘要不符，会给出原因，不会换成别的字体。
+
+需要扩展时，按[字体清单](../library/fonts.json)的来源准备对应版本，将原始 TTF（按 `file` 命名）与该版本的 `OFL.txt` 一起放入 `library/fonts/字体ID/`。不必安装到系统，不要混用不同版本。可让 Codex 用实际文案核对原件、许可和可用字重。上游原件变更时不要直接改摘要来绕过校验。
+
+字体是多片型共享的文字资产，不按某部参考片固定搭配。先定文字任务、阅读时长和避让框，再筛实际文案、字重与字号，最后看构图。角色是编辑建议，语种是来源分组，都不能代替逐字覆盖检查。选字不代表准许加字，不为净版加字。
+
+- 中文细字先用 `director.cmd fonts --script zh --thin --size 46 --text "风过青山" --specimen --json`。--thin 仅取原件支持 300 或更细的字重，优先 200；确切粗细改用 --weight 300。两者互斥。默认对照 400 或原件最接近的可用字重。可重复 --face 点名。原件缺失、摘要不符、缺字或字重不支持会列入 excluded，不代换。
+- --script 可用 sc、tc、hk、zh（前三者合并）、jp、latin。--role 分 title、lyric、caption、body、credit、number；--category 分 sans、serif、handwriting、display、mono。比如教学步骤先查 caption/body；电商价量看 number；片名看 title，长句看 lyric 或 caption。细字在复杂画面及小画幅中要另外看压缩结果，不靠减小不透明度或人工描粗模拟字重。
+- --box 宽 高 检查原字号单行（含基础文字层的边距）或直排单列，不悄悄缩小。--vertical --tracking 12 可对照直排。--specimen 按页出明暗底样张，横排过长的缩略会标明；不加则只读。--json 返回可用项的 settings、测量框、排除原因和样张路径。选中后复制 settings 到实际图层；水平样字还需决定 kind、动效、分行及所在框。chapter 和 gather 另按组件框复核。无合适项就报告缺项。
+- --top N 只取各组前 N 名，不把筛掉的补成新名次。按 [Google Fonts 目录](https://fonts.google.com/metadata/fonts) 的语种子集和原 category，用 popularity 由小到大在**全组**计算，保留并列、分母和原值；[来源记录](../components/SOURCES.md#字体原件与许可)。无同口径名次的补充款默认可查，不参与 --top。不同组不能直接比，尤其留意只有一家入组的情形。不是行业市占率或审美排名。
+
+普通 reveal、type、metric、chapter、end 及 gather、column 按清单 ID 指定 font。可变字体按原件轴序调整 wght，其余轴保持默认；固定字重按原貌，不合成粗体。chapter 编号保留模板字，reveal 可叠加 scene 逐字效果。普通层省略 font 时仍优先用系统 Noto Sans SC。motif、预制镜头与已转轮廓的 SVG 不能直接换字。SRT 仅承载文本和时码。flow title / classical 可配 --font 与 --weight。新导出按准确版号报告 position.typography，不由现有字体库反推老成片。
+
+**直排文字**：column 为单列正立字，需 font、box、text；size 默认 48 px、tracking 为额外字距。普通空格增加一个字号的停顿，可选 offsets 按非空格字符给出横向像素偏移。整列居中，不自动改字号；错位后也必须落在可用框内。rise、fall 为整组淡入淡出帧数，至少留一帧完全显示。浅深底切换时只在有依据的帧用 color_keys，列不重排；不自动猜切点、读歌词、变更原声或切底片。多列用独立命名层，不用于连写文字或必须旋转标点的专业竖排。示例为已许可图层，非默认处方：
+
+```json
+{"kind":"column","name":"aside","font":"notosanssc","weight":300,"text":"落日 归舟","size":42,"tracking":10,"offsets":[0,0,12,12],"box":[112,300,100,420],"at":[24,96],"color":"#F6F2E7","color_keys":[[36,"#182C30"]],"rise":8,"fall":8}
+```
+
+以上从段内第 24 帧开始，在层内第 36 帧（段内第 60 帧）换色。protect、layer_policy 和 avoid 仍生效，不能借直排解锁。以下仅列常用项，全部款式和出处见[字体清单](../library/fonts.json)。
 
 | ID | 名称 | 适用 |
 |---|---|---|
@@ -30,8 +49,32 @@
 | zcoolqingkehuangyou | 站酷庆科黄油体 | 综艺标题 |
 | liujianmaocao | 刘建毛草 | 短题字，须确认可辨认 |
 | wenkai | 霞鹜文楷 | 长句、正文 |
+| notoserifsc | Noto Serif SC | 宋体，200–900 |
+| wenkai-light / yozai | 霞鹜文楷 Light / 悠哉 Light | 细笔手记，300 |
+| ibmplexsanssc | IBM Plex Sans SC Light | 小标题、署名，300 |
+| chirongoroundtc | 昭源环方 | 圆体，200–900 |
+| inter / fraunces | Inter / Fraunces | 西文无衬线 / 衬线，100–900 |
+| robotomono | Roboto Mono | 等宽计时，100–700 |
 
-原件存放在本机 library/fonts/字体ID/ 下，与 OFL.txt 成对保留；[清单](../library/fonts.json)记录原始网址、版本和两份 SHA-256。字体文件与各自署名、许可一并分发，不得单独出售。只接受已登记的字体 ID，缺字、缺文件或摘要不符时报错，不悄悄换字体。更换版本时先核实许可并用新 ID 登记，保留历史版原件。撤销指定字体时移除图层 font 并重新检查断行与遮挡。
+原件存放在本机 library/fonts/字体ID/ 下，与 OFL.txt 成对保留；[清单](../library/fonts.json)记录原始网址、版本和两份 SHA-256。工作区迁移须单独备份该目录，不能只复制代码。只接受已登记的字体 ID，缺字、缺文件或摘要不符时报错，不悄悄换字体。更换版本时先核实许可并用新 ID 登记，保留历史版原件。撤销指定字体时移除图层 font 并重新检查断行与遮挡。
+
+## 按画面留白排字
+
+> “演示段第 0.5 到 2.5 秒显示‘打开设置’，下面配一行 SYNC。左边的操作区不要挡。”
+
+先看画面，再排字。`responsive` 在允许的时间窗内采样，比较不同位置的亮度、纹理、运动变化和画面重心。把主标题、副文案分层，结合实际字形和阅读时长选择位置、字重、字号与入场时间。避让区要由创作者或 Codex 明确标出，程序不会自动识别人脸和按钮。
+
+- **选用方式**：想在已有标题框里选动效，用 `adaptive`。要根据画面找留白，用 `responsive`。原片上新增文字须点明段落和允许叠加的范围。只要净版，不增加文字层。
+- **空间或时间不足**：不截字、不加长素材。若所有候选都遮挡操作、对比不足或读不完，保留原画，返回原因。已有手动布局、字幕或操作锁的段不强行覆盖。
+- **复查与修改**：规划时看 `staging` 中的选用理由、落位框和阅读帧数。试剪前核对 `layout_key`，决策变化要重排；成片按指定版号查 `position.typography`，可见当时生效的字体、字重、时间范围和摘要。旧版未记录的字段不事后猜测。
+
+下面是上例对应的单项目规划入口。`demo` 必须是实际存在的段 ID，时间按段内秒计，避让框按画布像素的左、上、宽、高填写。不会直接渲染。
+
+```powershell
+.\director.cmd skill plan "素材目录" --type intro --staging responsive --typeset demo auto 0.5 2.5 full "打开设置" SYNC --avoid-box demo:0,0,750,1080
+```
+
+`--typeset` 后依次是段 ID、用途、开始秒、结束秒、排字范围、主文案、副文案。用途可选 `auto`、`title`、`lyric`、`credit`、`instruction`、`metric`、`caption`；范围用 `full` 或像素框，无副文案用 `-`。同段不混用指定效果和原样保留。参考[画面采样](../components/picture_field.py)、[排字决策](../components/responsive.py)和[分段保护](../components/layer_policy.py)。
 
 ## 场景动画
 
