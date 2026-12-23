@@ -1,10 +1,10 @@
 ![Smart Video Edit · 智能剪辑包装](showcase/banner.svg)
 
-![v0.4.0 内测 · Windows x64 · 全局技能 · 8 款字体 · 150 个镜头](showcase/status.svg)
+![v0.4.1 内测 · Windows x64 · 全局技能 · 8 款字体 · 150 个镜头](showcase/status.svg)
 
 **智能剪辑包装是一个在 Codex 对话里使用的本地视频剪辑工具。** 你说清要剪什么、哪些画面和声音不能动，Codex 负责读懂素材、安排镜头，本机执行器负责剪辑、合成和检查。每次试剪都能按版本回到具体镜头，继续改，不用从头描述一遍。
 
-[看作品](#作品与案例)　·　[功能与路由](#功能与路由)　·　[全局安装](#全局安装)　·　[跑第一条样片](#第一条试剪)　·　[查技术文档](#工程导航)　·　[下载 v0.4.0 源码](https://github.com/zhengzhongqi66-art/smart-video-edit/archive/refs/tags/v0.4.0.zip)
+[看作品](#作品与案例)　·　[功能与路由](#功能与路由)　·　[全局安装](#全局安装)　·　[跑第一条样片](#第一条试剪)　·　[查技术文档](#工程导航)　·　[下载 v0.4.1 源码](https://github.com/zhengzhongqi66-art/smart-video-edit/archive/refs/tags/v0.4.1.zip)
 
 ## 功能与路由
 
@@ -23,7 +23,15 @@
 
 **想看内部怎么走？** [43 条任务路由](docs/ROUTES.md#完整路由表)列出每个入口做什么、何时停；[29 类工程数据](docs/DATA.md)说明每一步留下什么，下一次怎样找回。两份索引都能直接在对话里查，比如“只查多版混剪会写哪些记录，不要扫描素材”。
 
-### v0.4.0 内测：按画面选字，按唱句入场
+### v0.4.1 内测：食品带货精剪与跨镜字幕
+
+> “试吃这段剪紧一点，咬下去那一声要留。切到断面特写时，上一句字幕接着显示。”
+
+剪掉重复的口感描述，保留咬断、咀嚼和看清断面的时间。对齐动作时优先用获准使用的现场声，不从只供参考的视频里取声。需要花字时，避开嘴、手和食物断面。同一句对白跨镜头只入场一次，成片再逐帧检查切点有没有闪字或跳位。
+
+要找留白放标题，可以指定不能遮挡的区域；只想换标题动效，就保留原来的位置。[查看本次规则变化](CHANGELOG.md) · [按画面留白排字](docs/LIBRARY.md#按画面留白排字)
+
+### 按画面选字，按唱句入场
 
 > “标题放在人物右边，别挡脸。歌词换成细一点的直排字，先让我看排版。”
 
@@ -41,7 +49,7 @@
 - **素材可反查**：用文件内容找回视频、音频和相关导出记录。标明配乐同源线索、残余混音或未确认状态，不把母带按字幕切碎。[素材与声音](docs/WORKFLOW.md#素材身份与声音)
 - **全篇去重**：比较历史成片与本批候选，核对同源时长、连续重复和镜头组合。相似镜头经确认可编为同拍组，不靠镜像或倒放凑新镜头。[去重规则](docs/WORKFLOW.md#全篇去重与跨版核对)
 
-[更新记录](CHANGELOG.md) · [升级与回退](docs/SUPPORT.md#版本与升级) · [与 v0.3.0 比较](https://github.com/zhengzhongqi66-art/smart-video-edit/compare/v0.3.0...v0.4.0)
+[更新记录](CHANGELOG.md) · [升级与回退](docs/SUPPORT.md#版本与升级) · [与 v0.4.0 比较](https://github.com/zhengzhongqi66-art/smart-video-edit/compare/v0.4.0...v0.4.1)
 
 ## 先选使用方式
 
@@ -144,8 +152,8 @@
 | 执行器与合成 | [director.cmd](director.cmd) → [src](src/) · [components](components/) · [依赖版本](requirements.txt) |
 | 验证与维护 | [测试](tests/) · [检查与图鉴脚本](scripts/) · [复现实例](examples/README.md) · [协作约定](AGENTS.md) |
 
-**v0.4.0 内测范围**　横竖 1080p，24 / 25 / 30 fps。默认输出 MP4 和本地工程，可选导出剪映草稿。默认人工审片。执行器不自带本地模型，不上传素材到在线渲染服务。
+**v0.4.1 内测范围**　横竖 1080p，24 / 25 / 30 fps。默认输出 MP4 和本地工程，可选导出剪映草稿。默认人工审片。执行器不自带本地模型，不上传素材到在线渲染服务。
 
 **后续验证**　用更多不同来源的教学录屏和电商参考片，检查读屏时间、连续音轨和局部复剪。草稿结构校验不代表所有剪映客户端均可打开，跨版本兼容和回导仍需单独验收。
 
-[固定版本 v0.4.0](https://github.com/zhengzhongqi66-art/smart-video-edit/tree/v0.4.0) · [开发分支 main](https://github.com/zhengzhongqi66-art/smart-video-edit/tree/main) · [v0.1.0 首发包](https://github.com/zhengzhongqi66-art/smart-video-edit/releases/tag/v0.1.0)。第三方许可只适用于对应代码，展示作品与素材不随代码另行授权。
+[固定版本 v0.4.1](https://github.com/zhengzhongqi66-art/smart-video-edit/tree/v0.4.1) · [开发分支 main](https://github.com/zhengzhongqi66-art/smart-video-edit/tree/main) · [v0.1.0 首发包](https://github.com/zhengzhongqi66-art/smart-video-edit/releases/tag/v0.1.0)。第三方许可只适用于对应代码，展示作品与素材不随代码另行授权。
