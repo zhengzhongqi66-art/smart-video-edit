@@ -100,6 +100,10 @@
 
 | 需求 | 入口 | 主要实现 | 输出与停止条件 |
 |---|---|---|---|
+| 整首 MV、歌词语气、音乐结构、演唱时码与剪点 | skill plan 目录 --type mv 或 skill mv plan | components/mv.py → mv_score.py / edit_rhythm.py → mv_layout.py → visual_layout.py / visual_clock.py | 先核对独立整轨、可剪画面和 SRT；编排决策冻结为任务号，不自动建档 |
+| 风格基线、主副字族、画面护边与构图复核 | skill plan 目录 --type 片型 --art-from P V 或 skill mv plan … --art-from P V | components/art_direction.py → responsive.py 或 visual_layout.py → ink_paint.py | 仅核准的完整设计版；普通片查 staging.art_applied，整曲查 art_review。只对标质量不传基线 |
+| 多维标签、主副字呼应或反差 | fonts --text 实际文案 --prefer 手写,细腻 --pair-with 主字ID --json | components/font_affinity.py → type_pair.py | 标签和用途只排序；按需 --relation contrast，看字形实测，并回到实际画面 |
+| 普通片原词强调、跨镜续显 | skill plan 目录 --type 片型 --typeset … --type-focus 段:原词 或 --carry-type 甲:乙 | components/layer_policy.py → responsive.py → visual_layout.py / visual_clock.py | 逐段授权；续显只连相邻、相同文案且时窗相接的镜头。按版核对 staging、visual_engine 和 typography |
 | 本机环境自检 | skill doctor | workflow.py | 依赖、编码器、字体、镜头注册和数值样例；不等于试剪通过 |
 | 只反推参考片 | index ID 参考目录 | references.py | 只建参考索引和反推工作表，不能当作已看过，也不入片 |
 | 按目录规划电商 | skill plan 目录 --type commerce | batch.py → autorecipe.py | 只选已确认商品与证据；缺活动或卖点依据则不写入 |

@@ -6,6 +6,10 @@
 
 | 路径 | 内容与主键 | 写入者 | 使用边界 |
 |---|---|---|---|
+| library/font-facets.json | 每款字体 ID 对应多项笔形、情绪、用途、搭配建议；查询时结合原有角色、字重及文案实测 | 维护者 → fonts --json | 编辑倾向不是许可、热度或硬限制；标签缺失时不封锁字体 |
+| .local/mv-plans/T.json | MV 歌词原文和时码、可剪素材路径及摘要、整曲结构、音频瞬态、排版和字体测量 | skill mv plan | 只留本机。任务号不携带建档授权，歌词、素材或编排引擎变化重做计划 |
+| visual_engine 与 position.typography | 公共排版指纹来自普通项目 visual_engine 或 mv.visual_engine；普通片 visual_phase.offset 表示该层本段起点已经过的帧数 | render → report / skill locate | 按设计版快照与实际字框、重量、时间核对，不要求历史版有新字段。v1 整曲层保留 mv_phase，普通片无须 MV 模块 |
+| kit.art_direction、mv.palette.reference 与 mv.art_review | 核准来源及快照和视频摘要、文种与层级统计；整曲记录采用、护边、呼语和排版复核项 | skill plan / skill mv plan → skill mv audit | 仅本机；不带入旧版逐句文案、位置和时码。普通片看 staging.art_applied，整曲看实际图层 finish，技术验证不代替审美 |
 | templates/ 与 library/ | 通用片型、风格、动效、配方 | 维护者 | 可公开；不携带客户素材、活动、密钥或已确认授权 |
 | .local/shot-pools/measurements/ | 内容 SHA-256、媒体类别、采样模式、分析实现、工具版本指纹 | inventory | 只存技术结果，不存文件路径、授权、角色和失败测量。丢失可重算 |
 | .local/unified/ | objects 内容记录、libraries 目录快照、matches 同源配乐证据、fx 透明包装、exports/项目/版本/批次 | unified | 本地私有。manifest.json 记录 MP4、来源、音频状态及草稿，mapping.json 关联源镜头与片段。素材库和草稿引用不会授予权限，缓存文件可能被多个工程引用。 |
