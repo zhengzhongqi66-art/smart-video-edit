@@ -104,7 +104,7 @@ AMOUNT = (1,0,1)
 FX = {**optics.LIGHTS,"blur": dict(radius=RADIUS), "tint": dict(amount=AMOUNT),
       "glow": dict(radius=RADIUS, amount=(1,0,5)),
       "shadow": dict(radius=RADIUS, amount=AMOUNT, x=(0,-128,128), y=(8,-128,128))}
-KINDS = {"reveal", "type", "end", "metric", "chapter", "panel", "focus", "orbit",
+KINDS = {"reveal", "type", "end", "metric", "chapter", "column", "panel", "focus", "orbit",
          "ruler", "media", "seam", "vector", "particles", "chart"}
 
 

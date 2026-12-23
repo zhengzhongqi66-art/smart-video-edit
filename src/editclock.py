@@ -58,6 +58,10 @@ def layout(seg,canvas,clean):
             elif layer["kind"]=="sweep":occupied=[[0,0,w,h]]
             else:occupied=[hull]
             if any(hits(region,zone) for zone in avoid for region in occupied):continue
+            if layer["kind"]=="column":
+                from components.vertical import measure
+                width,height,_=measure(layer)
+                if width>p or height>q:continue
             if layer["kind"] in ("reveal","type","metric","end","chapter") and "text" in layer:
                 from motion import copy_layout
                 if copy_layout(layer,p,q) is None:continue

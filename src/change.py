@@ -16,7 +16,7 @@ from pipeline import ROOT, digest, ident, key, need, read, save
 
 HOME = ROOT / ".local" / "skill" / "changes"
 SCHEMA = "change/v1"
-TEXT = {"reveal", "type", "metric", "chapter", "end", "gather"}
+TEXT = {"reveal", "type", "metric", "chapter", "end", "gather", "column"}
 
 
 def _file(token, name):

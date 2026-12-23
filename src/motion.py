@@ -11,6 +11,7 @@ from components import canvas as c
 from components.bridge import CURVES, easing, map_to_source, crop_boxes
 
 KINDS = {
+    "column": "直排文字 · 分组留白、逐字错位与按帧换色",
     "gather": "轮廓聚字 · 通用标题",
     "trail": "浅 S 引导线 · 通用路径揭示",
     "printtone": "暖调与暗角 · 可选底片调色",
@@ -213,8 +214,9 @@ def copy_layout(layer,w,h):
         raise ValueError("最小字号或文字对齐位置超限")
     face=None
     if "font" in layer:
-        from components.typefaces import preflight
+        from components.typefaces import preflight,weight_for
         face=preflight(layer)
+        weight=weight_for(layer)
     return _fit_copy(text,size,weight,minimum,w-badge-30 if chapter else w-10,h,face)
 
 
@@ -295,7 +297,10 @@ def paint(im,L,i,n,A,read):
     v=ease((i-n+1+fall)/fall,L.get("curve","smooth")) if fall else 0
     col=L.get("color","#f6f7f3")
     if col=="accent":col=A
-    if kind=="reveal" and "motif" in L:
+    if kind=="column":
+        from components.vertical import paint as paint_column
+        paint_column(im,L,i,A,u*(1-v))
+    elif kind=="reveal" and "motif" in L:
         from components.arrangement import paint as title_cell
         title_cell(im,L,i)
     elif kind=="chart":
