@@ -1,5 +1,7 @@
 # 从镜头到画面
 
+[镜头图鉴](../docs/GALLERY.md) · [字体与风格](../library/README.md) · [组件测试](../tests/README.md)
+
 | 想查什么 | 从这里开始 |
 | --- | --- |
 | 如何标注完整段、分配多版镜头 | [建库与标注](pool_cli.py) → [按源区间分配](shotpool.py) |
