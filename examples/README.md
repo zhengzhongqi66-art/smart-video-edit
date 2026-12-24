@@ -1,5 +1,7 @@
 # 从零生成一条试剪
 
+先看输出：[唱片跟踪](../showcase/pulse.gif) · [香水瓶变焦](../showcase/amber.gif) · [星体轨迹](../showcase/orbit.gif)
+
 不需要下载片源。先按[环境检查](../docs/SUPPORT.md)配置解释器，在项目根目录执行一条示例，或把需求直接告诉 Codex。每次新建独立工程，不覆盖旧版，不确认交付。
 
 | 需求 | PowerShell 示例 | 重点 |
