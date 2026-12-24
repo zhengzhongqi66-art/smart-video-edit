@@ -9,6 +9,6 @@ description: 在任何工作区执行本机视频剪辑、剪映草稿导出与�
 
 以本 SKILL.md 所在的真实目录为执行器根目录，不以当前工作区为根。读取同目录的 [工作流技能](.agents/skills/smart-video-edit/SKILL.md) 后按其中的路由操作。用户提供的相对路径在原对话目录下先转为绝对路径。不要在用户项目中搜索同名执行文件。
 
-使用执行器根目录下的 director.cmd 绝对路径（PowerShell 用 & 调用）。初次检查 [环境说明](docs/SUPPORT.md)、scripts/check_support.py 和 `director.cmd skill doctor`，缺依赖先说明，未经授权不要安装。若只有这个文件，请重新安装完整仓库，不能只拷贝技能子目录。
+使用执行器根目录下的 director.cmd 绝对路径（PowerShell 用 & 调用）。初次检查 [环境说明](docs/SUPPORT.md)、[依赖检查脚本](scripts/check_support.py) 和 `director.cmd skill doctor`，缺依赖先说明，未经授权不要安装。若只有这个文件，请重新安装完整仓库，不能只拷贝技能子目录。
 
 本机项目、缓存、版本与回执保存在执行器根目录。跨工作区写入受限时先按权限流程申请；不上传媒体，不把参考片当素材，不自行发布。更新或卸载整仓安装前先备份本机工作数据。
