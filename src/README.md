@@ -1,5 +1,7 @@
 # 剪辑执行器
 
+剪映交付分两步：[草稿包导出](jy_export.py)与[本机首页索引](jy_home.py)。只要求交付视频时无需导入草稿。
+
 从根目录的 [director.cmd](../director.cmd) 进入，由 [director.py](director.py) 分派任务。
 
 1. **准备素材**：[inventory.py](inventory.py) 清点素材，[planning.py](planning.py) 整理任务与选镜依据。
