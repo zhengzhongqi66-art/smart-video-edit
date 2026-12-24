@@ -1,4 +1,5 @@
-"""New local Jianying drafts only. No edits to an existing draft or home index."""
+"""New local Jianying drafts only. Explicit offline installation."""
+import jy_home
 import json
 import math
 import re
@@ -177,8 +178,8 @@ def audit(out, manifest, base, staged_only=False):
     info = manifest["draft"]
     staged = out/"staged"
     path = staged if staged_only else Path(info["path"])
-    home = Path.home()/"AppData/Local/JianyingPro/User Data/Projects/com.lveditor.draft"
-    need(path.parent in (out,home) and path.resolve()==path and base.resolve()==base,
+    installed = path.parent!=out
+    need((not installed or path.parent==jy_home.library()) and path.resolve()==path and base.resolve()==base,
          "草稿或版本路径不符")
     def file(folder,name):
         f = folder/name
@@ -266,6 +267,7 @@ def audit(out, manifest, base, staged_only=False):
              s["source_timerange"]["start"]==round(a["offset_s"]*1e6),"分轨时间或素材不一致")
         check(a["material"],a["asset"])
     return dict(technical="pass",client_tested=False,frames=manifest["frames"],media=len(ids),
+                home_indexed=jy_home.indexed(path,meta) if installed else None,
                 scope="staged" if staged_only else "destination",recorded_hashes=hashes is not None,
                 tracks=counts,metadata_changed=None if staged_only else digest(file(staged,"draft_meta_info.json"))!=
                 digest(path/"draft_meta_info.json"))
@@ -273,7 +275,7 @@ def audit(out, manifest, base, staged_only=False):
 
 def export(project,manifest,out,root,name,install,calibrated):
     from unified import register
-    target = Path.home()/"AppData/Local/JianyingPro/User Data/Projects/com.lveditor.draft" if install else out
+    target = jy_home.library() if install else out
     need(target.is_dir(),"未找到本机默认草稿目录")
     path = destination(target,name)
     texts,effects = split(project,calibrated)
@@ -336,7 +338,31 @@ def export(project,manifest,out,root,name,install,calibrated):
             "-vf","scale=480:-2",str(staged/"draft_cover.jpg")],check=True)
     save(out/"mapping.json",mapping)
     hashes = {"mapping.json":digest(out/"mapping.json")}
-    # Exclusive creation, even if a second export arrived while encoding.
+    info = dict(path=str(path),fx_hit=fx[1] if fx else None,media=len(draft.entries),
+                staged_sha256=hashes,client_tested=False,home_indexed=None,
+                tracks=[(t["name"],len(t["segments"])) for t in files["content"]["tracks"]])
+    if not install:
+        publish(path,staged,hashes)
+        return info
+    with jy_home.locked(target):
+        before,_ = jy_home.snapshot(target)
+        meta = files["meta_info"]
+        after = jy_home.append(target,before,meta)
+        backup = out/jy_home.BACKUP
+        with backup.open("xb") as f:
+            f.write(before)
+        need(backup.read_bytes()==before,"首页索引备份失败")
+        info.update(backup=str(backup),backup_sha256=digest(backup),home_indexed=False)
+        need(jy_home.library()==target,"草稿目录已改变")
+        publish(path,staged,hashes)
+        save(out/"manifest.json",dict(manifest,draft=info))
+        jy_home.replace(target,before,after)
+        need(jy_home.indexed(path,meta),"首页收录未确认")
+        info["home_indexed"]=True
+    return info
+
+
+def publish(path,staged,hashes):
     path.mkdir()
     for src in staged.iterdir():
         dst = path/src.name
@@ -344,6 +370,3 @@ def export(project,manifest,out,root,name,install,calibrated):
             shutil.copyfileobj(inp,output)
         hashes[src.name]=digest(src)
         need(hashes[src.name]==digest(dst),"输出文件不一致")
-    return dict(path=str(path),fx_hit=fx[1] if fx else None,media=len(draft.entries),
-                staged_sha256=hashes,
-                tracks=[(t["name"],len(t["segments"])) for t in files["content"]["tracks"]])
