@@ -323,9 +323,9 @@ def compare_versions(left, right):
 
 def cli(args):
     from director import project_folder
-    if args and args[0]=="--audit":
+    if args and args[0] in ("--audit","--rollback-index"):
         import jy_export
-        need(len(args)==4 or (len(args)==5 and args[4]=="--staged"),
+        need(len(args)==4 or (args[0]=="--audit" and len(args)==5 and args[4]=="--staged"),
              "请指定项目 ID、版号和导出批次；--staged 仅查留存包")
         folder=project_folder(args[1])
         version,batch=map(ident,args[2:4])
@@ -335,6 +335,11 @@ def cli(args):
         manifest=read(out/"manifest.json")
         need(manifest["project"]==folder.name and manifest["version"]==version and
              manifest.get("draft"),"不是指定版本的草稿记录")
+        if args[0]=="--rollback-index":
+            import jy_home
+            need("backup_sha256" in manifest["draft"],"该批次未备份首页索引")
+            print(json.dumps(jy_home.rollback(out,manifest["draft"]),ensure_ascii=False))
+            return
         try:
             report=jy_export.audit(out,manifest,folder/"versions"/version,staged_only=len(args)==5)
         except (KeyError,IndexError,TypeError,AttributeError) as error:
