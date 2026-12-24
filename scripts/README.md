@@ -1,5 +1,7 @@
 # 环境检查与用户入口
 
+[只读环境检查](check_support.py) · [全局绑定工具](global_skill.py) · [运行环境说明](../docs/SUPPORT.md)
+
 已有完整仓库时，可以让 Codex 在仓库根目录代为执行下列操作。使用配置好依赖的 Python。
 
 | 目的 | 脚本与参数 | 结果 |
