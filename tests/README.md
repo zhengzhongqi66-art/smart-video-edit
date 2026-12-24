@@ -1,5 +1,7 @@
 # 按改动选择回归测试
 
+[运行环境](../scripts/README.md) · [组件与测试范围](../components/README.md) · [交付检查入口](../src/delivery.py)
+
 在仓库根目录使用通过[环境检查](../docs/SUPPORT.md)的 Python。以下为测试模块名：
 
 | 改动 | 建议先跑 |
