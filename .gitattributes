@@ -1,3 +1,4 @@
+# Shell launcher uses CRLF; source uses LF. Do not normalize pinned assets.
 * text=auto eol=lf
 *.cmd text eol=crlf
 # Keep upstream notices byte-for-byte. Font and OFL hashes are pinned in library/fonts.json.
