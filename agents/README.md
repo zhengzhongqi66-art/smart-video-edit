@@ -1,5 +1,7 @@
 # 技能选择器中显示什么？
 
+[全局入口配置](openai.yaml) · [项目入口配置](../.agents/skills/smart-video-edit/agents/openai.yaml)
+
 [openai.yaml](openai.yaml) 定义了三个字段：
 
 | 字段 | 用途 |
