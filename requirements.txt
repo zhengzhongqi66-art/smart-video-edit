@@ -1,3 +1,4 @@
+# Verify these pins with python scripts/check_support.py before editing.
 # Tested local Python 3.13 editing environment. FFmpeg/ffprobe, Node and fonts are separate.
 numpy==2.3.5
 Pillow==12.1.0
