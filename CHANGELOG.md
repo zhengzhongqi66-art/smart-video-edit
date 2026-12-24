@@ -1,5 +1,7 @@
 # 更新记录
 
+[导入指定成片的示例](README.md#本次更新) · [草稿导出](src/jy_export.py) · [首页索引](src/jy_home.py)
+
 [返回首页](README.md) · [环境、升级与回退](docs/SUPPORT.md#版本与升级)
 
 ## [v0.4.2](https://github.com/zhengzhongqi66-art/smart-video-edit/compare/v0.4.1...v0.4.2) · 2026-12-24 · 内测
