@@ -1,5 +1,7 @@
 # 在仓库里调用剪辑技能
 
+[项目技能入口](skills/smart-video-edit/SKILL.md) · [任务路由](../docs/ROUTES.md)
+
 在 Codex 打开完整仓库，输入：
 
 > 用 $smart-video-edit 检查本机能不能剪视频。只列缺项，不渲染。
