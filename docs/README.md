@@ -1,5 +1,7 @@
 # 按问题找文档
 
+[首次运行](SUPPORT.md) · [剪辑流程](WORKFLOW.md) · [核对交付](../src/README.md)
+
 [功能总览](../README.md#功能与路由) · [按场景选路由](ROUTES.md) · [查 48 个任务入口](ROUTES.md#完整路由表) · [查 33 类工程数据](DATA.md)
 
 | 你遇到的问题 | 对应说明 |
