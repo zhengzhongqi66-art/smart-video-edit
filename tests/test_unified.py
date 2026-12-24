@@ -10,6 +10,7 @@ import numpy as np
 import unified as u
 import unified_fx as fx
 import jy_export as jy
+import jy_home as home
 
 
 class UnifiedTest(unittest.TestCase):
@@ -134,6 +135,49 @@ class UnifiedTest(unittest.TestCase):
         (out/"staged"/"draft_content.json").write_text("{}")
         with self.assertRaisesRegex(ValueError,"留存包"):
             jy.audit(out,m,self.root,staged_only=True)
+
+    def test_custom_library_offline_install(self):
+        import os
+        with patch.dict(os.environ,LOCALAPPDATA=str(self.root)),patch.object(home,"closed") as closed:
+            config=self.root/"JianyingPro/User Data/Config/globalSetting"
+            config.parent.mkdir(parents=True)
+            lib=self.root/"自定义 草稿"
+            lib.mkdir()
+            config.write_text("[General]\ncurrentCustomDraftPath="+str(lib).replace(chr(92),chr(92)*2))
+            self.assertEqual(home.library(),lib)
+            idx=lib/home.INDEX
+            old=dict(draft_id="old",draft_fold_path=str(lib/"old"),extra="保留")
+            u.save(idx,dict(root_path=str(lib),draft_ids=7,all_draft_store=[old]))
+            before=idx.read_bytes()
+            movie=self.root/"movie.mp4"
+            u.sp.run(["ffmpeg","-v","error","-f","lavfi","-i","color=black:s=96x96:r=24:d=0.5",
+                      "-c:v","libx264",str(movie)],check=True)
+            self.project["canvas"]=[96,96,24]
+            m=dict(canvas=self.project["canvas"],frames=12,assets=dict(v=u.register(self.root,movie)),
+                   mp4=str(movie),audio=[])
+            out=self.root/"batch"
+            out.mkdir()
+            info=jy.export(self.project,m,out,self.root,"sample",True,False)
+            self.assertTrue(info["home_indexed"])
+            self.assertFalse(info["client_tested"])
+            self.assertEqual(u.read(idx)["all_draft_store"][1:],[old])
+            self.assertEqual(u.read(idx)["draft_ids"],8)
+            self.assertEqual((out/home.BACKUP).read_bytes(),before)
+            after=idx.read_bytes()
+            idx.write_bytes(after+b" ")
+            with self.assertRaisesRegex(ValueError,"首页已变化"):
+                home.rollback(out,info)
+            self.assertEqual(idx.read_bytes(),after+b" ")
+            idx.write_bytes(after)
+            closed.side_effect=ValueError("运行中")
+            with self.assertRaisesRegex(ValueError,"运行中"):
+                home.rollback(out,info)
+            closed.side_effect=None
+            home.rollback(out,info)
+            self.assertEqual(idx.read_bytes(),before)
+            self.assertTrue((lib/"sample/draft_content.json").is_file())
+            lib.rename(self.root/"moved")
+            with self.assertRaises(ValueError):home.library()
 
     def test_paths(self):
         for name in ("../escape","a/b","con","bad.",".."):
