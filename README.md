@@ -1,6 +1,6 @@
 ![Smart Video Edit · 智能剪辑包装](showcase/banner.svg)
 
-![v0.4.2 内测 · Windows x64 · 全局技能 · 8 款字体 · 150 个镜头](showcase/status.svg)
+![v0.4.3 内测 · Windows x64 · 全局技能 · 8 款字体 · 150 个镜头](showcase/status.svg)
 
 [看作品](#作品与案例)　·　[本次更新](#本次更新)　·　[功能与路由](#功能与路由)　·　[全局安装](#全局安装)　·　[跑第一条样片](#第一条试剪)　·　[查技术文档](#工程导航)　·　[下载当前源码](https://github.com/zhengzhongqi66-art/smart-video-edit/archive/refs/heads/main.zip)
 
@@ -38,15 +38,15 @@
 
 ## 本次更新
 
-**v0.4.2 内测 · 把选定的成片导入剪映**
+**v0.4.3 内测 · 本地与云端版本统一**
 
 > “把昨天确认的第二版放进剪映，第一版别动。我的草稿库在 D 盘。”
 
-不用重剪。选定项目和版本后，执行器会读取剪映的草稿目录设置，在你完全退出剪映后新建草稿。写入前先备份首页索引，写入后再核对新增记录。已有草稿不会被覆盖。
+本版沿用 v0.4.2 的剪映草稿导出、导入和索引核验能力；本次只递增版本标识，确保本地发布副本与云端仓库使用同一版本。
 
 只说“导出草稿”就只生成本地包，不写进剪映。想撤销这次收录，可以指定导出批次；如果首页索引后来又变过，执行器会停下，避免抹掉新记录。撤销收录会保留草稿文件。
 
-[导入与撤销](docs/WORKFLOW.md#剪映草稿按需导出) · [更新记录](CHANGELOG.md) · [升级与回退](docs/SUPPORT.md#版本与升级) · [与 v0.4.1 比较](https://github.com/zhengzhongqi66-art/smart-video-edit/compare/v0.4.1...v0.4.2)
+[导入与撤销](docs/WORKFLOW.md#剪映草稿按需导出) · [更新记录](CHANGELOG.md) · [升级与回退](docs/SUPPORT.md#版本与升级) · [与 v0.4.2 比较](https://github.com/zhengzhongqi66-art/smart-video-edit/compare/v0.4.2...v0.4.3)
 
 ## 功能与路由
 
@@ -172,8 +172,8 @@
 | 执行器与合成 | [director.cmd](director.cmd) → [src](src/) · [components](components/) · [依赖版本](requirements.txt) |
 | 验证与维护 | [测试](tests/) · [检查与图鉴脚本](scripts/) · [复现实例](examples/README.md) · [协作约定](AGENTS.md) |
 
-**v0.4.2 内测范围**　横竖 1080p，24 / 25 / 30 fps。默认输出 MP4 和本地工程，可选导出剪映草稿。默认人工审片。执行器不自带本地模型，不上传素材到在线渲染服务。
+**v0.4.3 内测范围**　横竖 1080p，24 / 25 / 30 fps。默认输出 MP4 和本地工程，可选导出剪映草稿。默认人工审片。执行器不自带本地模型，不上传素材到在线渲染服务。
 
 **后续验证**　用更多不同来源的教学录屏和电商参考片，检查读屏时间、连续音轨和局部复剪。草稿结构校验不代表所有剪映客户端均可打开，跨版本兼容和回导仍需单独验收。
 
-[固定版本 v0.4.2](https://github.com/zhengzhongqi66-art/smart-video-edit/tree/v0.4.2) · [开发分支 main](https://github.com/zhengzhongqi66-art/smart-video-edit/tree/main) · [v0.1.0 首发包](https://github.com/zhengzhongqi66-art/smart-video-edit/releases/tag/v0.1.0)。第三方许可只适用于对应代码，展示作品与素材不随代码另行授权。
+[固定版本 v0.4.3](https://github.com/zhengzhongqi66-art/smart-video-edit/tree/v0.4.3) · [开发分支 main](https://github.com/zhengzhongqi66-art/smart-video-edit/tree/main) · [v0.1.0 首发包](https://github.com/zhengzhongqi66-art/smart-video-edit/releases/tag/v0.1.0)。第三方许可只适用于对应代码，展示作品与素材不随代码另行授权。

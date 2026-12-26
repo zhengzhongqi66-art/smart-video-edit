@@ -4,6 +4,11 @@
 
 [返回首页](README.md) · [环境、升级与回退](docs/SUPPORT.md#版本与升级)
 
+## [v0.4.3](https://github.com/zhengzhongqi66-art/smart-video-edit/compare/v0.4.2...v0.4.3) · 2026-12-24 · 内测
+
+- **版本同步**：本地发布副本与 GitHub `main` 统一递增到 v0.4.3。
+- **功能承接**：剪映草稿导出、导入、自定义目录识别、首页索引核验与按批次撤销沿用 v0.4.2，不改变默认 MP4 导出行为。
+
 ## [v0.4.2](https://github.com/zhengzhongqi66-art/smart-video-edit/compare/v0.4.1...v0.4.2) · 2026-12-24 · 内测
 
 - **导入指定成片**：支持剪映自定义草稿目录。默认只导出 MP4；只要求草稿时生成本地包，明确要求放进剪映才新建本机草稿。
